@@ -1,0 +1,26 @@
+# Build & release artifacts
+*.exe
+*.dll
+*.pdb
+*.zip
+bin/
+obj/
+release/
+
+# Local user configuration, saves, and backups
+ToW_DynamicCampaign.ini
+ToW_Rearmed_Editor.ini
+saves/
+backups/
+*.log
+
+# Internal engineering docs (not published)
+docs/
+
+# IDE / OS temporary files
+.vs/
+.vscode/
+*.user
+*.suo
+Thumbs.db
+Desktop.ini

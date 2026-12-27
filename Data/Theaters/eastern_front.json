@@ -1,0 +1,280 @@
+{
+  "Id": "eastern_front",
+  "NameZh": "东线战场：库尔斯克与草原会战 (1941-1945)",
+  "Factions": [
+    "RUS",
+    "GER"
+  ],
+  "Maps": [
+    {
+      "Id": "Kursk_Map_01_rus",
+      "NameZh": "切尔卡斯科耶南郊",
+      "GeneratorFolder": "Kursk_Map_01_rus",
+      "MapName": "kursk_map_01_rus",
+      "TerrainTag": "丘陵村镇",
+      "WeatherDefault": "map_01",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "Kursk_Map_01_ger",
+      "NameZh": "切尔卡斯科耶防线",
+      "GeneratorFolder": "Kursk_Map_01_ger",
+      "MapName": "kursk_map_01_ger",
+      "TerrainTag": "丘陵村镇",
+      "WeatherDefault": "map_01",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "Kursk_Map_02_rus",
+      "NameZh": "布托沃高地",
+      "GeneratorFolder": "Kursk_Map_02_rus",
+      "MapName": "kursk_map_02_rus",
+      "TerrainTag": "开阔草原",
+      "WeatherDefault": "map_02",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "Kursk_Map_02_ger",
+      "NameZh": "布托沃突出部",
+      "GeneratorFolder": "Kursk_Map_02_ger",
+      "MapName": "kursk_map_02_ger",
+      "TerrainTag": "开阔草原",
+      "WeatherDefault": "map_02",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "Kursk_Map_03",
+      "NameZh": "杜布罗瓦河谷",
+      "GeneratorFolder": "Kursk_Map_03",
+      "MapName": "kursk_map_03",
+      "TerrainTag": "河谷林地",
+      "WeatherDefault": "map_03",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "kursk_map_04_rus",
+      "NameZh": "希尔采沃农庄",
+      "GeneratorFolder": "kursk_map_04_rus",
+      "MapName": "kursk_map_04_rus",
+      "TerrainTag": "田野农庄",
+      "WeatherDefault": "map_04",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "kursk_map_04_ger",
+      "NameZh": "希尔采沃反斜面",
+      "GeneratorFolder": "kursk_map_04_ger",
+      "MapName": "kursk_map_04_ger",
+      "TerrainTag": "田野农庄",
+      "WeatherDefault": "map_04",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "Kursk_Map_05",
+      "NameZh": "亚科夫列沃公路",
+      "GeneratorFolder": "Kursk_Map_05",
+      "MapName": "kursk_map_05",
+      "TerrainTag": "公路枢纽",
+      "WeatherDefault": "map_05",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "kursk_map_06",
+      "NameZh": "奥博扬走廊",
+      "GeneratorFolder": "kursk_map_06",
+      "MapName": "kursk_map_06",
+      "TerrainTag": "坦克平原",
+      "WeatherDefault": "map_06",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "Kursk_Map_07",
+      "NameZh": "韦尔霍佩尼耶南",
+      "GeneratorFolder": "Kursk_Map_07",
+      "MapName": "kursk_map_07",
+      "TerrainTag": "丘陵林带",
+      "WeatherDefault": "map_07",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "kursk_map_08_rus",
+      "NameZh": "韦尔霍佩尼耶北",
+      "GeneratorFolder": "kursk_map_08_rus",
+      "MapName": "kursk_map_08_rus",
+      "TerrainTag": "村镇防线",
+      "WeatherDefault": "map_08",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "Kursk_Map_09",
+      "NameZh": "诺沃谢洛夫卡",
+      "GeneratorFolder": "Kursk_Map_09",
+      "MapName": "kursk_map_09",
+      "TerrainTag": "交叉路口",
+      "WeatherDefault": "map_09",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "kursk_map_10_rus",
+      "NameZh": "卡利诺夫卡高地",
+      "GeneratorFolder": "kursk_map_10_rus",
+      "MapName": "kursk_map_10_rus",
+      "TerrainTag": "河谷高地",
+      "WeatherDefault": "map_10",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "Kursk_MP_MAP_01",
+      "NameZh": "普罗霍罗夫卡东原",
+      "GeneratorFolder": "Kursk_MP_MAP_01",
+      "MapName": "kursk_mp_map_01",
+      "TerrainTag": "装甲决战",
+      "WeatherDefault": "map_01",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "Kursk_MP_MAP_02",
+      "NameZh": "别尔哥罗德前哨",
+      "GeneratorFolder": "Kursk_MP_MAP_02",
+      "MapName": "kursk_mp_map_02",
+      "TerrainTag": "林地村落",
+      "WeatherDefault": "map_02",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "Kursk_MP_MAP_03",
+      "NameZh": "普肖尔河渡口",
+      "GeneratorFolder": "Kursk_MP_MAP_03",
+      "MapName": "kursk_mp_map_03",
+      "TerrainTag": "渡口争夺",
+      "WeatherDefault": "map_03",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "Kursk_Map_05_rus",
+      "NameZh": "亚科夫列沃反击战",
+      "GeneratorFolder": "Kursk_Map_05_rus",
+      "MapName": "kursk_map_05_rus",
+      "TerrainTag": "公路",
+      "WeatherDefault": "clear",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "Kursk_Map_07_Rus",
+      "NameZh": "韦尔霍佩尼耶高地",
+      "GeneratorFolder": "Kursk_Map_07_Rus",
+      "MapName": "kursk_map_07_rus",
+      "TerrainTag": "丘陵",
+      "WeatherDefault": "clear",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "kursk_map_08_ger",
+      "NameZh": "韦尔霍佩尼耶西线",
+      "GeneratorFolder": "kursk_map_08_ger",
+      "MapName": "kursk_map_08_ger",
+      "TerrainTag": "村镇",
+      "WeatherDefault": "clear",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "Kursk_MP_MAP_04",
+      "NameZh": "奥博扬外围田野",
+      "GeneratorFolder": "Kursk_MP_MAP_04",
+      "MapName": "kursk_mp_map_04",
+      "TerrainTag": "平原",
+      "WeatherDefault": "clear",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "Kursk_MP_MAP_05",
+      "NameZh": "普肖尔河畔林地",
+      "GeneratorFolder": "Kursk_MP_MAP_05",
+      "MapName": "kursk_mp_map_05",
+      "TerrainTag": "林地",
+      "WeatherDefault": "clear",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "WinterMap_01",
+      "NameZh": "冬战：雪原村庄",
+      "GeneratorFolder": "WinterMap_01",
+      "MapName": "WinterMap_01",
+      "TerrainTag": "雪原",
+      "WeatherDefault": "snow",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "WinterMap_02",
+      "NameZh": "冬战：冰封河谷",
+      "GeneratorFolder": "WinterMap_02",
+      "MapName": "WinterMap_02",
+      "TerrainTag": "雪地河谷",
+      "WeatherDefault": "snow",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "WinterMap_03",
+      "NameZh": "冬战：针叶林线",
+      "GeneratorFolder": "WinterMap_03",
+      "MapName": "WinterMap_03",
+      "TerrainTag": "雪林",
+      "WeatherDefault": "snow",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "WinterMap_04",
+      "NameZh": "冬战：风雪高地",
+      "GeneratorFolder": "WinterMap_04",
+      "MapName": "WinterMap_04",
+      "TerrainTag": "雪地丘陵",
+      "WeatherDefault": "snow",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "WinterMap_05",
+      "NameZh": "冬战：雪域铁路",
+      "GeneratorFolder": "WinterMap_05",
+      "MapName": "WinterMap_05",
+      "TerrainTag": "雪原村镇",
+      "WeatherDefault": "snow",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "WW2_Mokra",
+      "NameZh": "莫克拉森林",
+      "GeneratorFolder": "WW2_Mokra",
+      "MapName": "WW2_Mokra",
+      "TerrainTag": "林地",
+      "WeatherDefault": "clear",
+      "HasAttack": true,
+      "HasDefend": true
+    }
+  ]
+}

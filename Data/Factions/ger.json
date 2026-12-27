@@ -1,0 +1,2171 @@
+{
+  "Id": "GER",
+  "NameZh": "德国国防军 (Wehrmacht 1941-1945)",
+  "CountryCode": "ger",
+  "HumanUnitTank": "human/ger/tankman",
+  "HumanUnitInf": "human/ger/infantry",
+  "NamePreset": "Name.Ger.Male",
+  "LastNamePreset": "LastName.Ger.Male",
+  "DefaultRankCmd": "unteroffizier",
+  "DefaultRankCrew": "schutze",
+  "StarterTechIds": [
+    "ger_inf_rifle",
+    "ger_at_pak36",
+    "ger_hmg_mg34",
+    "ger_recon_222",
+    "ger_pz_ib"
+  ],
+  "StarterRosterUnits": [
+    "detachment/ger/infantry_detachment",
+    "detachment/ger/infantry_detachment",
+    "artillery/ger/37mm_pak_35_36",
+    "tanks/ger/pz_ib",
+    "armoredcar/ger/sdkfz_222"
+  ],
+  "TechTree": [
+    {
+      "Id": "ger_inf_sec_4102",
+      "NameZh": "治安警卫班 (1941.02)",
+      "Line": "",
+      "Tier": 2,
+      "Row": 0,
+      "NodeKind": "Unit",
+      "UnitFullName": "detachment/ger/ger_detachment_1941_02_02",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 1,
+      "MpCost": 20,
+      "ApCost": 10,
+      "Prerequisites": [
+        "ger_inf_rifle"
+      ],
+      "Tags": [
+        "Detachment"
+      ],
+      "Description": "1941 年 2 月 KStN 131e/4034 地方警卫编制（10 人），配 1 支 MP 40 与 9 支 K98k 步枪。"
+    },
+    {
+      "Id": "ger_inf_rifle",
+      "NameZh": "步兵班 (1941.02)",
+      "Line": "",
+      "Tier": 1,
+      "Row": 1,
+      "NodeKind": "Unit",
+      "UnitFullName": "detachment/ger/ger_detachment_1941_02_01",
+      "SupportPreset": "",
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 0,
+      "MpCost": 30,
+      "ApCost": 10,
+      "Prerequisites": [
+        
+      ],
+      "Tags": [
+        "Detachment"
+      ],
+      "Description": "德军标准步兵班，配 98k 步枪与轻机枪。"
+    },
+    {
+      "Id": "ger_inf_4305",
+      "NameZh": "掷弹兵班 (1943.05)",
+      "Line": "",
+      "Tier": 5,
+      "Row": 1,
+      "NodeKind": "Unit",
+      "UnitFullName": "detachment/ger/ger_detachment_1943_05_01",
+      "SupportPreset": "",
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 6,
+      "MpCost": 33,
+      "ApCost": 9,
+      "Prerequisites": [
+        "ger_ger_detachment_stalingra"
+      ],
+      "Tags": [
+        "Detachment"
+      ],
+      "Description": "1943 年 5 月缩编掷弹兵班（9 人），配 1 挺 MG 42、MP 40、G41(W)、枪榴弹与 PWM 反坦克手雷。"
+    },
+    {
+      "Id": "ger_inf_pzgr_4307",
+      "NameZh": "装甲掷弹兵班 (1943.07)",
+      "Line": "",
+      "Tier": 6,
+      "Row": 0,
+      "NodeKind": "Unit",
+      "UnitFullName": "detachment/ger/ger_detachment_1943_07_02",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 6,
+      "MpCost": 42,
+      "ApCost": 10,
+      "Prerequisites": [
+        "ger_inf_4305"
+      ],
+      "Tags": [
+        "Detachment"
+      ],
+      "Description": "1943 年 7 月 KStN 1114 装甲掷弹兵班（10 人），配 2 挺 MG 42、2 支 MP 40、G41(W) 与枪榴弹。"
+    },
+    {
+      "Id": "ger_inf_4405",
+      "NameZh": "44型掷弹兵班 (1944.05)",
+      "Line": "",
+      "Tier": 7,
+      "Row": 1,
+      "NodeKind": "Unit",
+      "UnitFullName": "detachment/ger/ger_detachment_1944_05_01",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 5,
+      "MpCost": 36,
+      "ApCost": 9,
+      "Prerequisites": [
+        "ger_inf_4305"
+      ],
+      "Tags": [
+        "Detachment"
+      ],
+      "Description": "1944 年 5 月 KStN 131n 44 型步兵师掷弹兵班（9 人），配 MG 42、2 支 MP 40、G41(W)、枪榴弹与 2 具铁拳。"
+    },
+    {
+      "Id": "ger_inf_4411",
+      "NameZh": "国民掷弹兵突击班 (1944.11)",
+      "Line": "",
+      "Tier": 9,
+      "Row": 1,
+      "NodeKind": "Unit",
+      "UnitFullName": "detachment/ger/ger_detachment_1944_11_01",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 8,
+      "MpCost": 42,
+      "ApCost": 9,
+      "Prerequisites": [
+        "ger_inf_4405"
+      ],
+      "Tags": [
+        "Detachment"
+      ],
+      "Description": "1944 年 11 月 KStN 131V 国民掷弹兵突击班（9 人），配 MG 42、4 支 StG 44、2 支 MP 40 与 3 具铁拳。"
+    },
+    {
+      "Id": "ger_inf_sniper",
+      "NameZh": "狙击小组",
+      "Line": "",
+      "Tier": 1,
+      "Row": 2,
+      "NodeKind": "Unit",
+      "UnitFullName": "detachment/ger/sniper_detachment",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 2,
+      "MpCost": 7,
+      "ApCost": 10,
+      "Prerequisites": [
+        
+      ],
+      "Tags": [
+        "Infantry"
+      ],
+      "Description": "配光学瞄具的 98k 步枪狙击小组。"
+    },
+    {
+      "Id": "ger_inf_assault41",
+      "NameZh": "突击步兵班 (41)",
+      "Line": "",
+      "Tier": 3,
+      "Row": 1,
+      "NodeKind": "Unit",
+      "UnitFullName": "detachment/ger/ger_detachment_stosstrupp_1941",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 4,
+      "MpCost": 32,
+      "ApCost": 10,
+      "Prerequisites": [
+        "ger_inf_rifle"
+      ],
+      "Tags": [
+        "Detachment"
+      ],
+      "Description": "1941 年突击步兵编制，配 MP40 冲锋枪与手榴弹。"
+    },
+    {
+      "Id": "ger_inf_atr",
+      "NameZh": "反坦克班 (1941)",
+      "Line": "",
+      "Tier": 2,
+      "Row": 2,
+      "NodeKind": "Unit",
+      "UnitFullName": "detachment/ger/at_squad_1941",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 1,
+      "MpCost": 31,
+      "ApCost": 10,
+      "Prerequisites": [
+        "ger_inf_rifle"
+      ],
+      "Tags": [
+        "Detachment"
+      ],
+      "Description": "1941 年反坦克步枪班。"
+    },
+    {
+      "Id": "ger_inf_eng",
+      "NameZh": "突击工兵班",
+      "Line": "",
+      "Tier": 4,
+      "Row": 0,
+      "NodeKind": "Unit",
+      "UnitFullName": "detachment/ger/ger_detachment_sturmpionier_1941",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 5,
+      "MpCost": 36,
+      "ApCost": 10,
+      "Prerequisites": [
+        "ger_inf_assault41"
+      ],
+      "Tags": [
+        "Detachment"
+      ],
+      "Description": "工兵突击编制，配爆破器材与反坦克炸药。"
+    },
+    {
+      "Id": "ger_inf_ps",
+      "NameZh": "坦克杀手火箭筒班",
+      "Line": "",
+      "Tier": 3,
+      "Row": 2,
+      "NodeKind": "Unit",
+      "UnitFullName": "detachment/ger/infantry_antitank_panzerschreck_detachment",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 4,
+      "MpCost": 28,
+      "ApCost": 10,
+      "Prerequisites": [
+        "ger_inf_atr"
+      ],
+      "Tags": [
+        "Detachment"
+      ],
+      "Description": "配 88mm RPzB 54（Panzerschreck）反坦克火箭筒。"
+    },
+    {
+      "Id": "ger_inf_assault44",
+      "NameZh": "装甲掷弹突击班 (44)",
+      "Line": "",
+      "Tier": 7,
+      "Row": 0,
+      "NodeKind": "Unit",
+      "UnitFullName": "detachment/ger/assault_squad_44_45",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 8,
+      "MpCost": 44,
+      "ApCost": 10,
+      "Prerequisites": [
+        "ger_inf_pzgr_4307"
+      ],
+      "Tags": [
+        "Detachment"
+      ],
+      "Description": "1944 年装甲掷弹兵班，配 StG 44 与 MG 42。"
+    },
+    {
+      "Id": "ger_inf_pf",
+      "NameZh": "铁拳反坦克猎手班",
+      "Line": "",
+      "Tier": 4,
+      "Row": 2,
+      "NodeKind": "Unit",
+      "UnitFullName": "detachment/ger/infantry_antitank_panzerfaust_detachment",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 6,
+      "MpCost": 29,
+      "ApCost": 10,
+      "Prerequisites": [
+        "ger_inf_ps"
+      ],
+      "Tags": [
+        "Detachment"
+      ],
+      "Description": "配 Panzerfaust 一次性无后坐力反坦克武器。"
+    },
+    {
+      "Id": "ger_inf_ss_assault44",
+      "NameZh": "党卫军突击班 (44)",
+      "Line": "",
+      "Tier": 9,
+      "Row": 0,
+      "NodeKind": "Unit",
+      "UnitFullName": "detachment/ger/assault_ss_squad_44_45",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 10,
+      "MpCost": 44,
+      "ApCost": 10,
+      "Prerequisites": [
+        "ger_inf_assault44"
+      ],
+      "Tags": [
+        "Detachment"
+      ],
+      "Description": "1944 年武装党卫军突击编制。"
+    },
+    {
+      "Id": "ger_inf_scout",
+      "NameZh": "库尔斯克侦察班",
+      "Line": "",
+      "Tier": 6,
+      "Row": 2,
+      "NodeKind": "Unit",
+      "UnitFullName": "detachment/ger/kursk1943_scout_detachment_1",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 4,
+      "MpCost": 17,
+      "ApCost": 10,
+      "Prerequisites": [
+        "ger_inf_4305"
+      ],
+      "Tags": [
+        "Detachment"
+      ],
+      "Description": "德军前沿侦察编制。"
+    },
+    {
+      "Id": "ger_inf_fj",
+      "NameZh": "精锐空降猎兵班",
+      "Line": "",
+      "Tier": 10,
+      "Row": 0,
+      "NodeKind": "Unit",
+      "UnitFullName": "detachment/ger/kursk1943_fallschirmjager_detachment",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 12,
+      "MpCost": 80,
+      "ApCost": 10,
+      "Prerequisites": [
+        "ger_inf_ss_assault44"
+      ],
+      "Tags": [
+        "Detachment"
+      ],
+      "Description": "空降猎兵（Fallschirmjäger）编制，配自动武器。"
+    },
+    {
+      "Id": "ger_hmg_mg34",
+      "NameZh": "MG-34 重机枪",
+      "Line": "",
+      "Tier": 1,
+      "Row": 5,
+      "NodeKind": "Unit",
+      "UnitFullName": "hmg/ger/7_92mm_mg_34",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 0,
+      "MpCost": 8,
+      "ApCost": 10,
+      "Prerequisites": [
+        
+      ],
+      "Tags": [
+        "MG"
+      ],
+      "Description": "7.92mm 通用机枪，配重三脚架使用。"
+    },
+    {
+      "Id": "ger_hmg_mg42",
+      "NameZh": "MG-42 重机枪",
+      "Line": "",
+      "Tier": 2,
+      "Row": 5,
+      "NodeKind": "Unit",
+      "UnitFullName": "hmg/ger/7_92mm_mg_42",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 3,
+      "MpCost": 8,
+      "ApCost": 10,
+      "Prerequisites": [
+        "ger_hmg_mg34"
+      ],
+      "Tags": [
+        "MG"
+      ],
+      "Description": "1942 年列装，7.92mm 通用机枪，理论射速约 1200 发/分。"
+    },
+    {
+      "Id": "ger_mortar_81",
+      "NameZh": "81mm sGrW34 迫击炮",
+      "Line": "",
+      "Tier": 1,
+      "Row": 6,
+      "NodeKind": "Unit",
+      "UnitFullName": "mortar/ger/81mm_sgrw34",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 2,
+      "MpCost": 50,
+      "ApCost": 10,
+      "Prerequisites": [
+        
+      ],
+      "Tags": [
+        "Artillery"
+      ],
+      "Description": "德军营属 81mm 标准迫击炮。"
+    },
+    {
+      "Id": "ger_at_pak36",
+      "NameZh": "37mm PaK 35/36",
+      "Line": "",
+      "Tier": 1,
+      "Row": 3,
+      "NodeKind": "Unit",
+      "UnitFullName": "artillery/ger/37mm_pak_35_36",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 0,
+      "MpCost": 20,
+      "ApCost": 10,
+      "Prerequisites": [
+        
+      ],
+      "Tags": [
+        "AT_gun"
+      ],
+      "Description": "1936 型 37mm L/45 轻型反坦克炮。"
+    },
+    {
+      "Id": "ger_at_spzb41",
+      "NameZh": "20/28mm sPzB 41",
+      "Line": "",
+      "Tier": 1,
+      "Row": 4,
+      "NodeKind": "Unit",
+      "UnitFullName": "artillery/ger/20_28mm_s_pz_b_41_kursk1943",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 2,
+      "MpCost": 15,
+      "ApCost": 10,
+      "Prerequisites": [
+        
+      ],
+      "Tags": [
+        "AT_gun"
+      ],
+      "Description": "28/20mm 锥膛轻型反坦克炮，发射钨芯弹。"
+    },
+    {
+      "Id": "ger_cap_zis3",
+      "NameZh": "76.2mm ZiS-3 (缴获)",
+      "Line": "",
+      "Tier": 1,
+      "Row": 23,
+      "NodeKind": "Unit",
+      "UnitFullName": "artillery/ger/76_2mm_zis_3_ger",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 4,
+      "MpCost": 80,
+      "ApCost": 10,
+      "Prerequisites": [
+        
+      ],
+      "Tags": [
+        "AT_gun"
+      ],
+      "Description": "德军缴获使用的苏制 76.2mm ZiS-3 野战炮。"
+    },
+    {
+      "Id": "ger_at_pak38",
+      "NameZh": "50mm PaK 38",
+      "Line": "",
+      "Tier": 2,
+      "Row": 3,
+      "NodeKind": "Unit",
+      "UnitFullName": "artillery/ger/50mm_pak_38",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 3,
+      "MpCost": 50,
+      "ApCost": 10,
+      "Prerequisites": [
+        "ger_at_pak36"
+      ],
+      "Tags": [
+        "AT_gun"
+      ],
+      "Description": "1940 年投产，50mm L/60 牵引式反坦克炮。"
+    },
+    {
+      "Id": "ger_at_pak9738",
+      "NameZh": "75mm PaK 97/38",
+      "Line": "",
+      "Tier": 2,
+      "Row": 4,
+      "NodeKind": "Unit",
+      "UnitFullName": "artillery/ger/75mm_pak_97_38",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 4,
+      "MpCost": 75,
+      "ApCost": 10,
+      "Prerequisites": [
+        "ger_at_pak36"
+      ],
+      "Tags": [
+        "AT_gun"
+      ],
+      "Description": "法制 M1897 75mm 炮管配 PaK 38 炮架改装型。"
+    },
+    {
+      "Id": "ger_at_pak40",
+      "NameZh": "75mm PaK 40",
+      "Line": "",
+      "Tier": 3,
+      "Row": 3,
+      "NodeKind": "Unit",
+      "UnitFullName": "artillery/ger/75mm_pak_40",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 6,
+      "MpCost": 110,
+      "ApCost": 13,
+      "Prerequisites": [
+        "ger_at_pak38"
+      ],
+      "Tags": [
+        "AT_gun"
+      ],
+      "Description": "1942 年列装，75mm L/46 标准反坦克炮。"
+    },
+    {
+      "Id": "ger_at_pak43",
+      "NameZh": "88mm PaK 43/41",
+      "Line": "",
+      "Tier": 6,
+      "Row": 3,
+      "NodeKind": "Unit",
+      "UnitFullName": "artillery/ger/88mm_pak_43_41",
+      "SupportPreset": "",
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 10,
+      "MpCost": 150,
+      "ApCost": 18,
+      "Prerequisites": [
+        "ger_at_pak40",
+        "ger_flak_88"
+      ],
+      "Tags": [
+        "AT_gun"
+      ],
+      "Description": "1943 年列装，88mm L/71 十字/轮式反坦克炮。"
+    },
+    {
+      "Id": "ger_how_leig18",
+      "NameZh": "75mm LeIG 18 步兵炮",
+      "Line": "",
+      "Tier": 2,
+      "Row": 6,
+      "NodeKind": "Unit",
+      "UnitFullName": "howitzer/ger/75mm_leig_18_kursk1943",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 4,
+      "MpCost": 110,
+      "ApCost": 13,
+      "Prerequisites": [
+        "ger_mortar_81"
+      ],
+      "Tags": [
+        "Artillery"
+      ],
+      "Description": "75mm 团属轻型步兵炮，可直瞄或曲射。"
+    },
+    {
+      "Id": "ger_how_150",
+      "NameZh": "150mm sFH18 榴弹炮",
+      "Line": "",
+      "Tier": 4,
+      "Row": 6,
+      "NodeKind": "Unit",
+      "UnitFullName": "howitzer/ger/150mm_sfh18",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 8,
+      "MpCost": 200,
+      "ApCost": 25,
+      "Prerequisites": [
+        "ger_how_leig18"
+      ],
+      "Tags": [
+        "Artillery"
+      ],
+      "Description": "1933 型 149.1mm 师属重型榴弹炮。"
+    },
+    {
+      "Id": "ger_flak_38",
+      "NameZh": "20mm FlaK 38 高炮",
+      "Line": "",
+      "Tier": 1,
+      "Row": 20,
+      "NodeKind": "Unit",
+      "UnitFullName": "flak/ger/flak_1_38",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 2,
+      "MpCost": 25,
+      "ApCost": 5,
+      "Prerequisites": [
+        
+      ],
+      "Tags": [
+        "tow_AA_gun"
+      ],
+      "Description": "牵引式 20mm 单管自动高射炮。"
+    },
+    {
+      "Id": "ger_flak_62",
+      "NameZh": "Sd.Kfz.6/2 (37mm)",
+      "Line": "",
+      "Tier": 2,
+      "Row": 20,
+      "NodeKind": "Unit",
+      "UnitFullName": "flak/ger/sdkfz_6_2",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 4,
+      "MpCost": 40,
+      "ApCost": 10,
+      "Prerequisites": [
+        "ger_flak_38"
+      ],
+      "Tags": [
+        "motorized_AA_gun"
+      ],
+      "Description": "5 吨半履带底盘搭载 37mm FlaK 36 高炮。"
+    },
+    {
+      "Id": "ger_flak_71",
+      "NameZh": "Sd.Kfz.7/1 四联高炮车",
+      "Line": "",
+      "Tier": 3,
+      "Row": 20,
+      "NodeKind": "Unit",
+      "UnitFullName": "flak/ger/sdkfz_7_1",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 5,
+      "MpCost": 50,
+      "ApCost": 10,
+      "Prerequisites": [
+        "ger_flak_62"
+      ],
+      "Tags": [
+        "motorized_AA_gun"
+      ],
+      "Description": "8 吨半履带底盘搭载四联 20mm Flakvierling 38。"
+    },
+    {
+      "Id": "ger_flak_gepard",
+      "NameZh": "38(t) 自行高炮 Gepard",
+      "Line": "",
+      "Tier": 4,
+      "Row": 20,
+      "NodeKind": "Unit",
+      "UnitFullName": "flak/ger/flakpanzer_38t_l_(gepard)",
+      "SupportPreset": "",
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 4,
+      "MpCost": 70,
+      "ApCost": 10,
+      "Prerequisites": [
+        "ger_flak_71",
+        "ger_lt_pz38t"
+      ],
+      "Tags": [
+        "motorized_AA_gun"
+      ],
+      "Description": "38(t) 底盘搭载 20mm FlaK 38 机关炮。"
+    },
+    {
+      "Id": "ger_flak_88",
+      "NameZh": "88mm FlaK 36/37",
+      "Line": "",
+      "Tier": 5,
+      "Row": 4,
+      "NodeKind": "Unit",
+      "UnitFullName": "flak/ger/88mm_flak_36_37",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 9,
+      "MpCost": 130,
+      "ApCost": 16,
+      "Prerequisites": [
+        "ger_at_pak40"
+      ],
+      "Tags": [
+        "AT_gun"
+      ],
+      "Description": "88mm L/56 高射炮，广泛用于平射反坦克。"
+    },
+    {
+      "Id": "ger_apc_250",
+      "NameZh": "Sd.Kfz.250/1 轻半履带",
+      "Line": "",
+      "Tier": 1,
+      "Row": 8,
+      "NodeKind": "Unit",
+      "UnitFullName": "armoredcar/ger/sdkfz_250_1_alt",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 2,
+      "MpCost": 20,
+      "ApCost": 10,
+      "Prerequisites": [
+        
+      ],
+      "Tags": [
+        "ArmoredCar"
+      ],
+      "Description": "1 吨级轻型半履带装甲输送车。"
+    },
+    {
+      "Id": "ger_recon_222",
+      "NameZh": "Sd.Kfz.222 侦察车",
+      "Line": "",
+      "Tier": 1,
+      "Row": 10,
+      "NodeKind": "Unit",
+      "UnitFullName": "armoredcar/ger/sdkfz_222",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 0,
+      "MpCost": 40,
+      "ApCost": 10,
+      "Prerequisites": [
+        
+      ],
+      "Tags": [
+        "ArmoredCar"
+      ],
+      "Description": "四轮轻型装甲侦察车，配 20mm KwK 30/38 机关炮。"
+    },
+    {
+      "Id": "ger_cap_ba64",
+      "NameZh": "BA-64 (缴获)",
+      "Line": "",
+      "Tier": 1,
+      "Row": 22,
+      "NodeKind": "Unit",
+      "UnitFullName": "armoredcar/ger/ba_64_ger",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 1,
+      "MpCost": 18,
+      "ApCost": 10,
+      "Prerequisites": [
+        
+      ],
+      "Tags": [
+        "ArmoredCar"
+      ],
+      "Description": "德军缴获使用的苏制 BA-64 装甲侦察车。"
+    },
+    {
+      "Id": "ger_cap_panhard",
+      "NameZh": "Panhard 178 (法制)",
+      "Line": "",
+      "Tier": 1,
+      "Row": 24,
+      "NodeKind": "Unit",
+      "UnitFullName": "armoredcar/ger/panhard_178_(25mm_gun)",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 2,
+      "MpCost": 50,
+      "ApCost": 10,
+      "Prerequisites": [
+        
+      ],
+      "Tags": [
+        "ArmoredCar"
+      ],
+      "Description": "缴获法制四轮装甲车，配 25mm SA 35 炮。"
+    },
+    {
+      "Id": "ger_apc_251c",
+      "NameZh": "Sd.Kfz.251/1C 半履带",
+      "Line": "",
+      "Tier": 2,
+      "Row": 8,
+      "NodeKind": "Unit",
+      "UnitFullName": "armoredcar/ger/sdkfz_251_1_ausf_c",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 3,
+      "MpCost": 25,
+      "ApCost": 10,
+      "Prerequisites": [
+        "ger_apc_250"
+      ],
+      "Tags": [
+        "ArmoredCar"
+      ],
+      "Description": "3 吨级中型半履带装甲输送车，C 型车体。"
+    },
+    {
+      "Id": "ger_recon_231",
+      "NameZh": "Sd.Kfz.231 六轮装甲车",
+      "Line": "",
+      "Tier": 2,
+      "Row": 10,
+      "NodeKind": "Unit",
+      "UnitFullName": "armoredcar/ger/sdkfz_231",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 2,
+      "MpCost": 50,
+      "ApCost": 10,
+      "Prerequisites": [
+        "ger_recon_222"
+      ],
+      "Tags": [
+        "ArmoredCar"
+      ],
+      "Description": "六轮重型装甲侦察车，配 20mm 机关炮。"
+    },
+    {
+      "Id": "ger_apc_251_9",
+      "NameZh": "Sd.Kfz.251/9 短75炮车",
+      "Line": "",
+      "Tier": 3,
+      "Row": 8,
+      "NodeKind": "Unit",
+      "UnitFullName": "armoredcar/ger/sdkfz_251_9_ausf_c",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 5,
+      "MpCost": 50,
+      "ApCost": 10,
+      "Prerequisites": [
+        "ger_apc_251c",
+        "ger_how_leig18"
+      ],
+      "Tags": [
+        "ArmoredCar"
+      ],
+      "Description": "Sd.Kfz.251 底盘配 75mm StuK 37 L/24 短管炮。"
+    },
+    {
+      "Id": "ger_recon_232",
+      "NameZh": "Sd.Kfz.232 八轮装甲车",
+      "Line": "",
+      "Tier": 3,
+      "Row": 10,
+      "NodeKind": "Unit",
+      "UnitFullName": "armoredcar/ger/sdkfz_232_8rad",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 4,
+      "MpCost": 50,
+      "ApCost": 10,
+      "Prerequisites": [
+        "ger_recon_231"
+      ],
+      "Tags": [
+        "ArmoredCar"
+      ],
+      "Description": "八轮重型装甲侦察车，配 20mm 炮与长距电台。"
+    },
+    {
+      "Id": "ger_apc_251_17",
+      "NameZh": "Sd.Kfz.251/17 (20mm)",
+      "Line": "",
+      "Tier": 4,
+      "Row": 9,
+      "NodeKind": "Unit",
+      "UnitFullName": "armoredcar/ger/sdkfz_251_17_ausf_c",
+      "SupportPreset": "",
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 3,
+      "MpCost": 60,
+      "ApCost": 10,
+      "Prerequisites": [
+        "ger_apc_251_9",
+        "ger_recon_232"
+      ],
+      "Tags": [
+        "ArmoredCar"
+      ],
+      "Description": "Sd.Kfz.251 底盘配 20mm KwK 38 机关炮。"
+    },
+    {
+      "Id": "ger_apc_251_22",
+      "NameZh": "Sd.Kfz.251/22 (长75)",
+      "Line": "",
+      "Tier": 5,
+      "Row": 8,
+      "NodeKind": "Unit",
+      "UnitFullName": "armoredcar/ger/sdkfz_251_22_ausf_d",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 10,
+      "MpCost": 150,
+      "ApCost": 18,
+      "Prerequisites": [
+        "ger_apc_251_9"
+      ],
+      "Tags": [
+        "ArmoredCar"
+      ],
+      "Description": "1944 年末列装，Sd.Kfz.251 底盘配 75mm PaK 40 炮。"
+    },
+    {
+      "Id": "ger_pz_ib",
+      "NameZh": "一号坦克 B型",
+      "Line": "",
+      "Tier": 1,
+      "Row": 12,
+      "NodeKind": "Unit",
+      "UnitFullName": "tanks/ger/pz_ib",
+      "SupportPreset": "",
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 0,
+      "MpCost": 25,
+      "ApCost": 5,
+      "Prerequisites": [
+        
+      ],
+      "Tags": [
+        "Light_Tank"
+      ],
+      "Description": "1935 年投产，仅装备 2 挺 7.92mm MG 13 机枪。"
+    },
+    {
+      "Id": "ger_mt_pz3e",
+      "NameZh": "三号坦克 E 型",
+      "Line": "",
+      "Tier": 1,
+      "Row": 13,
+      "NodeKind": "Unit",
+      "UnitFullName": "tanks/ger/pz_iiie",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 2,
+      "MpCost": 120,
+      "ApCost": 15,
+      "Prerequisites": [
+        
+      ],
+      "Tags": [
+        "Medium_Tank"
+      ],
+      "Description": "1939 年型，初期配 37mm KwK 36 炮。"
+    },
+    {
+      "Id": "ger_mt_pz4c",
+      "NameZh": "四号坦克 C 型",
+      "Line": "",
+      "Tier": 1,
+      "Row": 17,
+      "NodeKind": "Unit",
+      "UnitFullName": "tanks/ger/pz_ivc",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 3,
+      "MpCost": 160,
+      "ApCost": 20,
+      "Prerequisites": [
+        
+      ],
+      "Tags": [
+        "Medium_Tank"
+      ],
+      "Description": "1938/39 年型，配 75mm KwK 37 L/24 短管炮。"
+    },
+    {
+      "Id": "ger_lt_pz35t",
+      "NameZh": "35(t) 轻型坦克",
+      "Line": "",
+      "Tier": 1,
+      "Row": 19,
+      "NodeKind": "Unit",
+      "UnitFullName": "tanks/ger/pz_35t",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 2,
+      "MpCost": 70,
+      "ApCost": 10,
+      "Prerequisites": [
+        
+      ],
+      "Tags": [
+        "Light_Tank"
+      ],
+      "Description": "原捷克 LT vz.35，配 37mm 炮。"
+    },
+    {
+      "Id": "ger_lt_pz2c",
+      "NameZh": "二号坦克 C 型",
+      "Line": "",
+      "Tier": 2,
+      "Row": 12,
+      "NodeKind": "Unit",
+      "UnitFullName": "tanks/ger/pz_iic",
+      "SupportPreset": "",
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 2,
+      "MpCost": 55,
+      "ApCost": 10,
+      "Prerequisites": [
+        "ger_pz_ib"
+      ],
+      "Tags": [
+        "Light_Tank"
+      ],
+      "Description": "1938 年型轻坦，配 20mm KwK 30 机关炮。"
+    },
+    {
+      "Id": "ger_mt_pz3f",
+      "NameZh": "三号坦克 F 型",
+      "Line": "",
+      "Tier": 2,
+      "Row": 13,
+      "NodeKind": "Unit",
+      "UnitFullName": "tanks/ger/pz_iiif",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 3,
+      "MpCost": 125,
+      "ApCost": 15,
+      "Prerequisites": [
+        "ger_mt_pz3e"
+      ],
+      "Tags": [
+        "Medium_Tank"
+      ],
+      "Description": "1939/40 年量产型，改进散热与刹车系统。"
+    },
+    {
+      "Id": "ger_mt_pz4f1",
+      "NameZh": "四号坦克 F1 型",
+      "Line": "",
+      "Tier": 2,
+      "Row": 17,
+      "NodeKind": "Unit",
+      "UnitFullName": "tanks/ger/pz_ivf1",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 4,
+      "MpCost": 210,
+      "ApCost": 26,
+      "Prerequisites": [
+        "ger_mt_pz4c"
+      ],
+      "Tags": [
+        "Medium_Tank"
+      ],
+      "Description": "1941 年型，短管 75mm 炮，前装甲 50mm。"
+    },
+    {
+      "Id": "ger_cap_t34",
+      "NameZh": "Pz.Kpfw.T-34 (缴获)",
+      "Line": "",
+      "Tier": 2,
+      "Row": 22,
+      "NodeKind": "Unit",
+      "UnitFullName": "tanks/ger/pzkpfw_t_34",
+      "SupportPreset": "",
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 6,
+      "MpCost": 310,
+      "ApCost": 38,
+      "Prerequisites": [
+        "ger_cap_ba64",
+        "ger_cap_zis3"
+      ],
+      "Tags": [
+        "Medium_Tank"
+      ],
+      "Description": "加装电台与车长塔的德军缴获型 T-34/76。"
+    },
+    {
+      "Id": "ger_cap_b1bis",
+      "NameZh": "B1 bis 重坦 (法制)",
+      "Line": "",
+      "Tier": 2,
+      "Row": 24,
+      "NodeKind": "Unit",
+      "UnitFullName": "tanks/ger/bataille_b1_bis",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 4,
+      "MpCost": 150,
+      "ApCost": 18,
+      "Prerequisites": [
+        "ger_cap_panhard"
+      ],
+      "Tags": [
+        "Heavy_Tank"
+      ],
+      "Description": "缴获法制重坦，车体 75mm SA 35、炮塔 47mm SA 35。"
+    },
+    {
+      "Id": "ger_mt_pz3j",
+      "NameZh": "三号坦克 J 型 (L/42)",
+      "Line": "",
+      "Tier": 3,
+      "Row": 13,
+      "NodeKind": "Unit",
+      "UnitFullName": "tanks/ger/pz_iiij_l42",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 5,
+      "MpCost": 180,
+      "ApCost": 22,
+      "Prerequisites": [
+        "ger_mt_pz3f"
+      ],
+      "Tags": [
+        "Medium_Tank"
+      ],
+      "Description": "1941 年型，50mm L/42 炮，前装甲 50mm。"
+    },
+    {
+      "Id": "ger_mt_pz4f2",
+      "NameZh": "四号坦克 F2 型",
+      "Line": "",
+      "Tier": 3,
+      "Row": 17,
+      "NodeKind": "Unit",
+      "UnitFullName": "tanks/ger/pz_ivf2",
+      "SupportPreset": "",
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 7,
+      "MpCost": 270,
+      "ApCost": 33,
+      "Prerequisites": [
+        "ger_mt_pz4f1"
+      ],
+      "Tags": [
+        "Medium_Tank"
+      ],
+      "Description": "1942 年型，换装 75mm KwK 40 L/43 长管炮。"
+    },
+    {
+      "Id": "ger_lt_pz38t",
+      "NameZh": "38(t) F 轻型坦克",
+      "Line": "",
+      "Tier": 3,
+      "Row": 19,
+      "NodeKind": "Unit",
+      "UnitFullName": "tanks/ger/pz_38t_f",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 4,
+      "MpCost": 100,
+      "ApCost": 12,
+      "Prerequisites": [
+        "ger_lt_pz35t"
+      ],
+      "Tags": [
+        "Light_Tank"
+      ],
+      "Description": "原捷克 LT vz.38 改型，配 37mm KwK 38(t) 炮。"
+    },
+    {
+      "Id": "ger_cap_m4",
+      "NameZh": "Pz.Kpfw.M4 (缴获)",
+      "Line": "",
+      "Tier": 3,
+      "Row": 22,
+      "NodeKind": "Unit",
+      "UnitFullName": "tanks/ger/pzkpfw_m_4",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 8,
+      "MpCost": 310,
+      "ApCost": 38,
+      "Prerequisites": [
+        "ger_cap_t34"
+      ],
+      "Tags": [
+        "Medium_Tank"
+      ],
+      "Description": "德军缴获编入使用的 M4 谢尔曼中型坦克。"
+    },
+    {
+      "Id": "ger_lt_pz2f",
+      "NameZh": "二号坦克 F 型",
+      "Line": "",
+      "Tier": 4,
+      "Row": 12,
+      "NodeKind": "Unit",
+      "UnitFullName": "tanks/ger/pz_iif",
+      "SupportPreset": "",
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 1,
+      "MpCost": 70,
+      "ApCost": 10,
+      "Prerequisites": [
+        "ger_lt_pz2c"
+      ],
+      "Tags": [
+        "Light_Tank"
+      ],
+      "Description": "1941 年后期型，前装甲增至 35mm。"
+    },
+    {
+      "Id": "ger_mt_pz3l",
+      "NameZh": "三号坦克 L 型 (长50)",
+      "Line": "",
+      "Tier": 4,
+      "Row": 13,
+      "NodeKind": "Unit",
+      "UnitFullName": "tanks/ger/pz_iiil",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 6,
+      "MpCost": 230,
+      "ApCost": 28,
+      "Prerequisites": [
+        "ger_mt_pz3j"
+      ],
+      "Tags": [
+        "Medium_Tank"
+      ],
+      "Description": "1942 年型，50mm KwK 39 L/60 炮与附加装甲。"
+    },
+    {
+      "Id": "ger_mt_pz4g",
+      "NameZh": "四号坦克 G 型",
+      "Line": "",
+      "Tier": 4,
+      "Row": 17,
+      "NodeKind": "Unit",
+      "UnitFullName": "tanks/ger/pz_ivg",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 8,
+      "MpCost": 330,
+      "ApCost": 41,
+      "Prerequisites": [
+        "ger_mt_pz4f2"
+      ],
+      "Tags": [
+        "Medium_Tank"
+      ],
+      "Description": "1942/43 年型，配双室制退器并加强前装甲。"
+    },
+    {
+      "Id": "ger_mt_pz3m",
+      "NameZh": "三号坦克 M 型",
+      "Line": "",
+      "Tier": 5,
+      "Row": 13,
+      "NodeKind": "Unit",
+      "UnitFullName": "tanks/ger/pz_iiim",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 7,
+      "MpCost": 240,
+      "ApCost": 30,
+      "Prerequisites": [
+        "ger_mt_pz3l"
+      ],
+      "Tags": [
+        "Medium_Tank"
+      ],
+      "Description": "L 型改进型，加装涉水组件与侧裙板。"
+    },
+    {
+      "Id": "ger_mt_pz3n",
+      "NameZh": "三号坦克 N 型 (短75)",
+      "Line": "",
+      "Tier": 5,
+      "Row": 14,
+      "NodeKind": "Unit",
+      "UnitFullName": "tanks/ger/pz_iiin",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 6,
+      "MpCost": 240,
+      "ApCost": 30,
+      "Prerequisites": [
+        "ger_mt_pz3l"
+      ],
+      "Tags": [
+        "Medium_Tank"
+      ],
+      "Description": "1942 年支援型，换装 75mm KwK 37 L/24 短管炮。"
+    },
+    {
+      "Id": "ger_mt_pz4h",
+      "NameZh": "四号坦克 H 型",
+      "Line": "",
+      "Tier": 5,
+      "Row": 17,
+      "NodeKind": "Unit",
+      "UnitFullName": "tanks/ger/pz_ivh",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 9,
+      "MpCost": 340,
+      "ApCost": 42,
+      "Prerequisites": [
+        "ger_mt_pz4g"
+      ],
+      "Tags": [
+        "Medium_Tank"
+      ],
+      "Description": "1943 年型，80mm 整体前甲、侧裙板与 75mm L/48 炮。"
+    },
+    {
+      "Id": "ger_ht_tiger1",
+      "NameZh": "虎式重型坦克 (Pz.VI E)",
+      "Line": "",
+      "Tier": 6,
+      "Row": 19,
+      "NodeKind": "Unit",
+      "UnitFullName": "tanks/ger/pz_vie_tiger",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 13,
+      "MpCost": 700,
+      "ApCost": 87,
+      "Prerequisites": [
+        "ger_mt_pz4h"
+      ],
+      "Tags": [
+        "Heavy_Tank"
+      ],
+      "Description": "1942 年投产，88mm KwK 36 L/56 炮，前甲 100mm。"
+    },
+    {
+      "Id": "ger_mt_panther_d",
+      "NameZh": "黑豹 D 型",
+      "Line": "",
+      "Tier": 7,
+      "Row": 17,
+      "NodeKind": "Unit",
+      "UnitFullName": "tanks/ger/pz_vd_panther_kursk1943",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 12,
+      "MpCost": 640,
+      "ApCost": 80,
+      "Prerequisites": [
+        "ger_mt_pz4h"
+      ],
+      "Tags": [
+        "Medium_Tank"
+      ],
+      "Description": "1943 年初期型，倾斜前甲，配 75mm KwK 42 L/70 炮。"
+    },
+    {
+      "Id": "ger_mt_panther_a",
+      "NameZh": "黑豹 A 型",
+      "Line": "",
+      "Tier": 8,
+      "Row": 17,
+      "NodeKind": "Unit",
+      "UnitFullName": "tanks/ger/pz_va_panther",
+      "SupportPreset": "",
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 6,
+      "MpCost": 650,
+      "ApCost": 81,
+      "Prerequisites": [
+        "ger_mt_panther_d"
+      ],
+      "Tags": [
+        "Medium_Tank"
+      ],
+      "Description": "1943 年改进型，升级炮塔、车长塔与液压方向机。"
+    },
+    {
+      "Id": "ger_ht_tiger2_p",
+      "NameZh": "虎王 (P)",
+      "Line": "",
+      "Tier": 8,
+      "Row": 19,
+      "NodeKind": "Unit",
+      "UnitFullName": "tanks/ger/pz_vib_(tiger_ii_porsche)",
+      "SupportPreset": "",
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 16,
+      "MpCost": 950,
+      "ApCost": 118,
+      "Prerequisites": [
+        "ger_ht_tiger1"
+      ],
+      "Tags": [
+        "Heavy_Tank"
+      ],
+      "Description": "1944 年初期型，88mm KwK 43 L/71 炮，弧形前甲炮塔。"
+    },
+    {
+      "Id": "ger_mt_panther_g",
+      "NameZh": "黑豹 G 型",
+      "Line": "",
+      "Tier": 9,
+      "Row": 17,
+      "NodeKind": "Unit",
+      "UnitFullName": "tanks/ger/pz_vg_panther",
+      "SupportPreset": "",
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 6,
+      "MpCost": 660,
+      "ApCost": 82,
+      "Prerequisites": [
+        "ger_mt_panther_a"
+      ],
+      "Tags": [
+        "Medium_Tank"
+      ],
+      "Description": "1944 年后期型，简化车体装甲布局并加厚侧甲。"
+    },
+    {
+      "Id": "ger_ht_tiger2",
+      "NameZh": "虎王 (H)",
+      "Line": "",
+      "Tier": 9,
+      "Row": 19,
+      "NodeKind": "Unit",
+      "UnitFullName": "tanks/ger/pz_vib_(tiger_ii)",
+      "SupportPreset": "",
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 18,
+      "MpCost": 1100,
+      "ApCost": 137,
+      "Prerequisites": [
+        "ger_ht_tiger2_p"
+      ],
+      "Tags": [
+        "Heavy_Tank"
+      ],
+      "Description": "1944 年量产型，配亨舍尔炮塔（前甲 185mm）。"
+    },
+    {
+      "Id": "ger_spg_stug_cd",
+      "NameZh": "三号突击炮 C/D 型",
+      "Line": "",
+      "Tier": 2,
+      "Row": 15,
+      "NodeKind": "Unit",
+      "UnitFullName": "spg/ger/stug_iii_cd",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 4,
+      "MpCost": 145,
+      "ApCost": 18,
+      "Prerequisites": [
+        "ger_mt_pz3e"
+      ],
+      "Tags": [
+        "SPG"
+      ],
+      "Description": "三号底盘，1941 年型，配 75mm StuK 37 L/24 炮。"
+    },
+    {
+      "Id": "ger_spg_wespe",
+      "NameZh": "黄蜂 105mm 自行火炮",
+      "Line": "",
+      "Tier": 3,
+      "Row": 7,
+      "NodeKind": "Unit",
+      "UnitFullName": "spg/ger/wespe",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 6,
+      "MpCost": 200,
+      "ApCost": 25,
+      "Prerequisites": [
+        "ger_how_leig18"
+      ],
+      "Tags": [
+        "SPG"
+      ],
+      "Description": "二号底盘搭载 105mm leFH 18 榴弹炮。"
+    },
+    {
+      "Id": "ger_spg_stug_e",
+      "NameZh": "三号突击炮 E 型",
+      "Line": "",
+      "Tier": 3,
+      "Row": 15,
+      "NodeKind": "Unit",
+      "UnitFullName": "spg/ger/stug_iii_e",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 5,
+      "MpCost": 150,
+      "ApCost": 18,
+      "Prerequisites": [
+        "ger_spg_stug_cd"
+      ],
+      "Tags": [
+        "SPG"
+      ],
+      "Description": "增设侧向储物箱与改进通信设备的短管型。"
+    },
+    {
+      "Id": "ger_spg_marder2",
+      "NameZh": "黄鼠狼 II 坦歼",
+      "Line": "",
+      "Tier": 4,
+      "Row": 5,
+      "NodeKind": "Unit",
+      "UnitFullName": "spg/ger/marder_ii",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 4,
+      "MpCost": 190,
+      "ApCost": 23,
+      "Prerequisites": [
+        "ger_at_pak40"
+      ],
+      "Tags": [
+        "SPG"
+      ],
+      "Description": "二号底盘敞篷改装，配 75mm PaK 40 炮。"
+    },
+    {
+      "Id": "ger_spg_stug_f",
+      "NameZh": "三号突击炮 F 型",
+      "Line": "",
+      "Tier": 4,
+      "Row": 15,
+      "NodeKind": "Unit",
+      "UnitFullName": "spg/ger/stug_iii_f",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 6,
+      "MpCost": 190,
+      "ApCost": 23,
+      "Prerequisites": [
+        "ger_spg_stug_e"
+      ],
+      "Tags": [
+        "SPG"
+      ],
+      "Description": "1942 年换装 75mm StuK 40 L/43 长管炮。"
+    },
+    {
+      "Id": "ger_spg_hetzer",
+      "NameZh": "追猎者 38(t) 坦歼",
+      "Line": "",
+      "Tier": 4,
+      "Row": 19,
+      "NodeKind": "Unit",
+      "UnitFullName": "spg/ger/jagdpanzer_38t_(hetzer)",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 7,
+      "MpCost": 240,
+      "ApCost": 30,
+      "Prerequisites": [
+        "ger_lt_pz38t"
+      ],
+      "Tags": [
+        "SPG"
+      ],
+      "Description": "1944 年投产，38(t) 底盘，倾斜前甲，75mm PaK 39 L/48。"
+    },
+    {
+      "Id": "ger_spg_marder3",
+      "NameZh": "黄鼠狼 III H 坦歼",
+      "Line": "",
+      "Tier": 5,
+      "Row": 5,
+      "NodeKind": "Unit",
+      "UnitFullName": "spg/ger/marder_iiih",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 6,
+      "MpCost": 190,
+      "ApCost": 23,
+      "Prerequisites": [
+        "ger_spg_marder2"
+      ],
+      "Tags": [
+        "SPG"
+      ],
+      "Description": "38(t) 底盘敞篷改装，配 75mm PaK 40 炮。"
+    },
+    {
+      "Id": "ger_spg_hummel",
+      "NameZh": "野蜂 150mm 自行火炮",
+      "Line": "",
+      "Tier": 5,
+      "Row": 7,
+      "NodeKind": "Unit",
+      "UnitFullName": "spg/ger/hummel",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 9,
+      "MpCost": 220,
+      "ApCost": 27,
+      "Prerequisites": [
+        "ger_spg_wespe",
+        "ger_how_150"
+      ],
+      "Tags": [
+        "SPG"
+      ],
+      "Description": "III/IV 号混成底盘搭载 150mm sFH 18 榴弹炮。"
+    },
+    {
+      "Id": "ger_spg_stug_f8",
+      "NameZh": "三号突击炮 40 F/8",
+      "Line": "",
+      "Tier": 5,
+      "Row": 15,
+      "NodeKind": "Unit",
+      "UnitFullName": "spg/ger/stug_40_f8",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 7,
+      "MpCost": 270,
+      "ApCost": 33,
+      "Prerequisites": [
+        "ger_spg_stug_f"
+      ],
+      "Tags": [
+        "SPG"
+      ],
+      "Description": "1942 年末型，配 75mm L/48 炮，前甲增至 80mm。"
+    },
+    {
+      "Id": "ger_spg_nashorn",
+      "NameZh": "犀牛 88mm 坦歼",
+      "Line": "",
+      "Tier": 6,
+      "Row": 5,
+      "NodeKind": "Unit",
+      "UnitFullName": "spg/ger/nashorn",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 9,
+      "MpCost": 390,
+      "ApCost": 48,
+      "Prerequisites": [
+        "ger_spg_marder3",
+        "ger_flak_88"
+      ],
+      "Tags": [
+        "SPG"
+      ],
+      "Description": "III/IV 号混成敞篷底盘，配 88mm PaK 43/1 L/71 炮。"
+    },
+    {
+      "Id": "ger_spg_stuh42",
+      "NameZh": "StuH 42 (105mm)",
+      "Line": "",
+      "Tier": 6,
+      "Row": 14,
+      "NodeKind": "Unit",
+      "UnitFullName": "spg/ger/stuh_42",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 7,
+      "MpCost": 260,
+      "ApCost": 32,
+      "Prerequisites": [
+        "ger_spg_stug_f8"
+      ],
+      "Tags": [
+        "SPG"
+      ],
+      "Description": "三突底盘换装 105mm StuH 42 L/28 榴弹炮。"
+    },
+    {
+      "Id": "ger_spg_stug_g",
+      "NameZh": "三号突击炮 40 G 型",
+      "Line": "",
+      "Tier": 6,
+      "Row": 15,
+      "NodeKind": "Unit",
+      "UnitFullName": "spg/ger/stug_40_g",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 8,
+      "MpCost": 290,
+      "ApCost": 36,
+      "Prerequisites": [
+        "ger_spg_stug_f8"
+      ],
+      "Tags": [
+        "SPG"
+      ],
+      "Description": "1942 年末起大量生产，增设车长塔与侧裙板。"
+    },
+    {
+      "Id": "ger_spg_brummbar",
+      "NameZh": "灰熊 150mm 突击炮",
+      "Line": "",
+      "Tier": 7,
+      "Row": 14,
+      "NodeKind": "Unit",
+      "UnitFullName": "spg/ger/brummbar",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 11,
+      "MpCost": 550,
+      "ApCost": 68,
+      "Prerequisites": [
+        "ger_spg_stuh42"
+      ],
+      "Tags": [
+        "SPG"
+      ],
+      "Description": "四号底盘配 150mm StuH 43 L/12 榴弹炮。"
+    },
+    {
+      "Id": "ger_spg_stug4",
+      "NameZh": "四号突击炮 StuG IV",
+      "Line": "",
+      "Tier": 7,
+      "Row": 15,
+      "NodeKind": "Unit",
+      "UnitFullName": "spg/ger/stug_iv",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 9,
+      "MpCost": 285,
+      "ApCost": 35,
+      "Prerequisites": [
+        "ger_spg_stug_g"
+      ],
+      "Tags": [
+        "SPG"
+      ],
+      "Description": "1943 年末投产，四号底盘结合三突 G 型战斗室。"
+    },
+    {
+      "Id": "ger_spg_jpz4",
+      "NameZh": "四号坦克歼击车",
+      "Line": "",
+      "Tier": 7,
+      "Row": 16,
+      "NodeKind": "Unit",
+      "UnitFullName": "spg/ger/jagdpanzer_iv",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 9,
+      "MpCost": 360,
+      "ApCost": 45,
+      "Prerequisites": [
+        "ger_mt_pz4h",
+        "ger_spg_stug_g"
+      ],
+      "Tags": [
+        "SPG"
+      ],
+      "Description": "1944 年投产，四号底盘，75mm PaK 39 L/48 炮。"
+    },
+    {
+      "Id": "ger_spg_ferdinand",
+      "NameZh": "斐迪南",
+      "Line": "",
+      "Tier": 7,
+      "Row": 20,
+      "NodeKind": "Unit",
+      "UnitFullName": "spg/ger/ferdinand",
+      "SupportPreset": "",
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 14,
+      "MpCost": 880,
+      "ApCost": 110,
+      "Prerequisites": [
+        "ger_ht_tiger1"
+      ],
+      "Tags": [
+        "SPG"
+      ],
+      "Description": "1943 年库尔斯克投入，200mm 前甲，88mm PaK 43/2 炮。"
+    },
+    {
+      "Id": "ger_spg_jpz4_70",
+      "NameZh": "四号歼击车 L/70",
+      "Line": "",
+      "Tier": 8,
+      "Row": 16,
+      "NodeKind": "Unit",
+      "UnitFullName": "spg/ger/jagdpanzer_iv_70",
+      "SupportPreset": "",
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 5,
+      "MpCost": 570,
+      "ApCost": 71,
+      "Prerequisites": [
+        "ger_spg_jpz4"
+      ],
+      "Tags": [
+        "SPG"
+      ],
+      "Description": "1944 年中期型，换装 75mm PaK 42 L/70 炮。"
+    },
+    {
+      "Id": "ger_spg_elefant",
+      "NameZh": "象式 坦克歼击车",
+      "Line": "",
+      "Tier": 8,
+      "Row": 20,
+      "NodeKind": "Unit",
+      "UnitFullName": "spg/ger/elefant",
+      "SupportPreset": "",
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 2,
+      "MpCost": 900,
+      "ApCost": 112,
+      "Prerequisites": [
+        "ger_spg_ferdinand"
+      ],
+      "Tags": [
+        "SPG"
+      ],
+      "Description": "1944 年改进型，增设车体机枪、车长塔与防磁涂层。"
+    },
+    {
+      "Id": "ger_spg_jagdpanther",
+      "NameZh": "猎豹重型坦歼",
+      "Line": "",
+      "Tier": 9,
+      "Row": 16,
+      "NodeKind": "Unit",
+      "UnitFullName": "spg/ger/jagdpanther",
+      "SupportPreset": null,
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 14,
+      "MpCost": 700,
+      "ApCost": 87,
+      "Prerequisites": [
+        "ger_spg_jpz4_70",
+        "ger_mt_panther_a"
+      ],
+      "Tags": [
+        "SPG"
+      ],
+      "Description": "1944 年投产，黑豹底盘，配 88mm PaK 43/3 L/71 炮。"
+    },
+    {
+      "Id": "ger_spg_jagdtiger",
+      "NameZh": "猎虎 坦克歼击车",
+      "Line": "",
+      "Tier": 9,
+      "Row": 20,
+      "NodeKind": "Unit",
+      "UnitFullName": "spg/ger/jagdtiger",
+      "SupportPreset": "",
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 20,
+      "MpCost": 1000,
+      "ApCost": 125,
+      "Prerequisites": [
+        "ger_spg_elefant",
+        "ger_ht_tiger2_p"
+      ],
+      "Tags": [
+        "SPG"
+      ],
+      "Description": "1944 年投产，128mm PaK 44 L/55 炮，战斗室前甲 250mm。"
+    },
+    {
+      "Id": "ger_sup_81m",
+      "NameZh": "战外 81mm 迫击炮连",
+      "Line": "",
+      "Tier": 1,
+      "Row": 26,
+      "NodeKind": "Support",
+      "UnitFullName": null,
+      "SupportPreset": "Art_Mortar_Ger_81mm_GrW_34",
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 3,
+      "MpCost": 0,
+      "ApCost": 25,
+      "Prerequisites": [
+        
+      ],
+      "Tags": [
+        
+      ],
+      "Description": "战外 81mm sGrW 34 迫击炮火力呼叫。"
+    },
+    {
+      "Id": "ger_sup_105h",
+      "NameZh": "105mm leFH18 炮群",
+      "Line": "",
+      "Tier": 2,
+      "Row": 26,
+      "NodeKind": "Support",
+      "UnitFullName": null,
+      "SupportPreset": "Art_Support_Ger_105mm_leFH18M_L28_HE_8units_5calls",
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 6,
+      "MpCost": 0,
+      "ApCost": 45,
+      "Prerequisites": [
+        "ger_sup_81m"
+      ],
+      "Tags": [
+        
+      ],
+      "Description": "战外 105mm leFH 18 榴弹炮群齐射。"
+    },
+    {
+      "Id": "ger_sup_150h",
+      "NameZh": "150mm sFH18 重炮群",
+      "Line": "",
+      "Tier": 3,
+      "Row": 26,
+      "NodeKind": "Support",
+      "UnitFullName": null,
+      "SupportPreset": "Art_Support_Ger_150mm_sFH18_1_L30_HE_8units_5calls",
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 8,
+      "MpCost": 0,
+      "ApCost": 60,
+      "Prerequisites": [
+        "ger_sup_105h"
+      ],
+      "Tags": [
+        
+      ],
+      "Description": "战外 150mm sFH 18 重榴弹炮群齐射。"
+    },
+    {
+      "Id": "ger_sup_nebel",
+      "NameZh": "15cm 喷烟者火箭炮",
+      "Line": "",
+      "Tier": 4,
+      "Row": 26,
+      "NodeKind": "Support",
+      "UnitFullName": null,
+      "SupportPreset": "Art_Support_15cm_Nebelwerfer_41",
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 10,
+      "MpCost": 0,
+      "ApCost": 70,
+      "Prerequisites": [
+        "ger_sup_150h"
+      ],
+      "Tags": [
+        
+      ],
+      "Description": "战外 15cm Nebelwerfer 41 火箭炮齐射。"
+    },
+    {
+      "Id": "ger_sup_hs129",
+      "NameZh": "Hs-129 37mm 强击机",
+      "Line": "",
+      "Tier": 4,
+      "Row": 27,
+      "NodeKind": "Support",
+      "UnitFullName": null,
+      "SupportPreset": "BattlePlane_Ger_Hs_129B_2_BK_37_3units",
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 11,
+      "MpCost": 0,
+      "ApCost": 80,
+      "Prerequisites": [
+        "ger_sup_150h"
+      ],
+      "Tags": [
+        
+      ],
+      "Description": "战外 Hs 129 B-2 对地攻击（配 BK 3.7 机炮）。"
+    },
+    {
+      "Id": "ger_cmd_1",
+      "NameZh": "指挥编制 I：班排协同训练",
+      "Line": "",
+      "Tier": 2,
+      "Row": 47,
+      "NodeKind": "CommandCap",
+      "UnitFullName": null,
+      "SupportPreset": null,
+      "CommandCapBonus": 15,
+      "CommandUnitsBonus": 6,
+      "RpCost": 5,
+      "MpCost": 0,
+      "ApCost": 0,
+      "Prerequisites": [
+        
+      ],
+      "Tags": [
+        
+      ],
+      "Description": "单场指挥点 +15 CP，最大出战单位 +6。"
+    },
+    {
+      "Id": "ger_cmd_2",
+      "NameZh": "指挥编制 II：连队指挥战术",
+      "Line": "",
+      "Tier": 3,
+      "Row": 47,
+      "NodeKind": "CommandCap",
+      "UnitFullName": null,
+      "SupportPreset": null,
+      "CommandCapBonus": 20,
+      "CommandUnitsBonus": 8,
+      "RpCost": 9,
+      "MpCost": 0,
+      "ApCost": 0,
+      "Prerequisites": [
+        "ger_cmd_1"
+      ],
+      "Tags": [
+        
+      ],
+      "Description": "单场指挥点 +20 CP，最大出战单位 +8。"
+    },
+    {
+      "Id": "ger_cmd_3",
+      "NameZh": "指挥编制 III：加强装甲营",
+      "Line": "",
+      "Tier": 4,
+      "Row": 47,
+      "NodeKind": "CommandCap",
+      "UnitFullName": null,
+      "SupportPreset": null,
+      "CommandCapBonus": 30,
+      "CommandUnitsBonus": 10,
+      "RpCost": 14,
+      "MpCost": 0,
+      "ApCost": 0,
+      "Prerequisites": [
+        "ger_cmd_2"
+      ],
+      "Tags": [
+        
+      ],
+      "Description": "单场指挥点 +30 CP，最大出战单位 +10。"
+    },
+    {
+      "Id": "ger_ger_detachment_stalingra",
+      "NameZh": "城市突击班 (1942.10)",
+      "Line": "",
+      "Tier": 4,
+      "Row": 1,
+      "NodeKind": "Unit",
+      "UnitFullName": "detachment/ger/ger_detachment_stalingrad_1942",
+      "SupportPreset": "",
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 4,
+      "MpCost": 38,
+      "ApCost": 5,
+      "Prerequisites": [
+        "ger_inf_assault41"
+      ],
+      "Tags": [
+        
+      ],
+      "Description": "服役年份 1941-1945"
+    }
+  ]
+}
