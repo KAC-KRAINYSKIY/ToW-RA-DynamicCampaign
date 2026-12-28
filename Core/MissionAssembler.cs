@@ -141,8 +141,9 @@ namespace ToWDynamicCampaign
             string nextDir = Path.Combine(campaignDir, nextFolder);
 
             // Clean stale generated captured-unit overrides (Data\Units & 3dobj) from previous
-            // battles/factions before regenerating overrides strictly for this battle's deployed roster.
+            // battles/factions before deploying bundled squads and regenerating overrides for this battle.
             CleanStaleCapturedOverrides(modRoot);
+            DeployBundledModAssets(modRoot, state.OverlayModName);
 
             Directory.CreateDirectory(missionDir);
             Directory.CreateDirectory(nextDir);
@@ -767,7 +768,10 @@ namespace ToWDynamicCampaign
             string[] staleDirs = new[]
             {
                 Path.Combine(Path.Combine(modRoot, "Data"), "Units"),
-                Path.Combine(modRoot, "3dobj")
+                Path.Combine(Path.Combine(modRoot, "Data"), "Items"),
+                Path.Combine(modRoot, "3dobj"),
+                Path.Combine(modRoot, "models"),
+                Path.Combine(modRoot, "Local")
             };
             foreach (string d in staleDirs)
             {
@@ -775,6 +779,187 @@ namespace ToWDynamicCampaign
                 try { Directory.Delete(d, true); }
                 catch { }
             }
+        }
+
+        private void DeployBundledModAssets(string modRoot, string overlayModName)
+        {
+            string bundledRoot = ModAssetResolver.ResolveBundledAssetsRoot();
+            if (string.IsNullOrEmpty(bundledRoot) || !Directory.Exists(bundledRoot)) return;
+
+            // 1. Copy static bundled subtrees (custom Detachments, Human classes, weapon fixes, winter icon fix)
+            string[] staticSubtrees = new[]
+            {
+                Path.Combine("Data", Path.Combine("Units", "Detachment")),
+                Path.Combine("Data", Path.Combine("Units", "Human")),
+                Path.Combine("Data", "Items"),
+                "models"
+            };
+            foreach (string sub in staticSubtrees)
+            {
+                string srcDir = Path.Combine(bundledRoot, sub);
+                if (!Directory.Exists(srcDir)) continue;
+                foreach (string srcFile in Directory.GetFiles(srcDir, "*", SearchOption.AllDirectories))
+                {
+                    string rel = srcFile.Substring(bundledRoot.Length).TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                    string dstFile = Path.Combine(modRoot, rel);
+                    string dstDir = Path.GetDirectoryName(dstFile);
+                    if (!string.IsNullOrEmpty(dstDir)) Directory.CreateDirectory(dstDir);
+                    TextFile.WriteBytesAtomic(dstFile, File.ReadAllBytes(srcFile));
+                }
+            }
+
+            // 2. Non-destructively merge pure-ASCII BackPackSet patches onto upstream Human\*\parts.ini
+            //    (preserves CP1251 Russian comments byte-for-byte and skips already-existing sections!)
+            string[][] bpTargets = new[]
+            {
+                new[] { "Human_Rus_Infantry.ini",           "Data/Units/Human/Rus/Infantry/parts.ini" },
+                new[] { "Human_Rus_Kursk1943_infantry.ini", "Data/Units/Human/Rus/Kursk1943_infantry/parts.ini" },
+                new[] { "Human_Ger_Infantry.ini",           "Data/Units/Human/Ger/Infantry/parts.ini" },
+                new[] { "Human_Ger_Kursk1943_infantry.ini", "Data/Units/Human/Ger/Kursk1943_infantry/parts.ini" },
+                new[] { "Human_Ger_Norm_infantry.ini",      "Data/Units/Human/Ger/Norm_infantry/parts.ini" }
+            };
+            string patchDir = Path.Combine(bundledRoot, "BackPackPatches");
+            if (Directory.Exists(patchDir))
+            {
+                Encoding cp1251 = Encoding.GetEncoding(1251);
+                foreach (string[] pair in bpTargets)
+                {
+                    string patchFile = Path.Combine(patchDir, pair[0]);
+                    if (!File.Exists(patchFile)) continue;
+
+                    string upstreamPath = ModAssetResolver.ResolveReadPath(_gameRoot, overlayModName, pair[1], false);
+                    if (string.IsNullOrEmpty(upstreamPath) || !File.Exists(upstreamPath)) continue;
+
+                    byte[] origBytes = File.ReadAllBytes(upstreamPath);
+                    string origText = cp1251.GetString(origBytes);
+                    string patchText = File.ReadAllText(patchFile, Encoding.ASCII);
+
+                    string toAppend = ExtractMissingIniSections(origText, patchText);
+                    if (toAppend.Length > 0)
+                    {
+                        byte[] appendBytes = Encoding.ASCII.GetBytes("\r\n\r\n" + toAppend);
+                        byte[] merged = new byte[origBytes.Length + appendBytes.Length];
+                        Buffer.BlockCopy(origBytes, 0, merged, 0, origBytes.Length);
+                        Buffer.BlockCopy(appendBytes, 0, merged, origBytes.Length, appendBytes.Length);
+                        string dstFile = Path.Combine(modRoot, pair[1].Replace('/', Path.DirectorySeparatorChar));
+                        string dstDir = Path.GetDirectoryName(dstFile);
+                        if (!string.IsNullOrEmpty(dstDir)) Directory.CreateDirectory(dstDir);
+                        TextFile.WriteBytesAtomic(dstFile, merged);
+                    }
+                    else if (!string.Equals(Path.GetDirectoryName(upstreamPath), Path.Combine(modRoot, Path.GetDirectoryName(pair[1]).Replace('/', Path.DirectorySeparatorChar)), StringComparison.OrdinalIgnoreCase))
+                    {
+                        // Upstream mod already has every section; no extra write needed (engine loads upstream directly).
+                    }
+                }
+            }
+
+            // 3. Non-destructively merge Local\{zh,en}\units.utf8 onto upstream unit localization files
+            //    so vanilla/upstream unit names are never blanked out by whole-file override.
+            foreach (string lang in new[] { "zh", "en" })
+            {
+                string bundledLoc = Path.Combine(bundledRoot, Path.Combine("Local", Path.Combine(lang, "units.utf8")));
+                if (!File.Exists(bundledLoc)) continue;
+                string relLoc = "Local/" + lang + "/units.utf8";
+                string upstreamLoc = ModAssetResolver.ResolveReadPath(_gameRoot, overlayModName, relLoc, false);
+                if (string.IsNullOrEmpty(upstreamLoc) || !File.Exists(upstreamLoc)) continue;
+
+                byte[] origBytes = File.ReadAllBytes(upstreamLoc);
+                bool hasBom = origBytes.Length >= 3 && origBytes[0] == 0xEF && origBytes[1] == 0xBB && origBytes[2] == 0xBF;
+                string origText = Encoding.UTF8.GetString(origBytes, hasBom ? 3 : 0, origBytes.Length - (hasBom ? 3 : 0));
+                string nl = origText.Contains("\r\n") ? "\r\n" : "\n";
+
+                HashSet<string> existingKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (string raw in origText.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None))
+                {
+                    string s = raw.Trim();
+                    int tab = s.IndexOf('\t');
+                    if (tab > 0) existingKeys.Add(s.Substring(0, tab).Trim());
+                }
+
+                List<string> missingLines = new List<string>();
+                foreach (string raw in File.ReadAllLines(bundledLoc, Encoding.UTF8))
+                {
+                    string s = raw.Trim();
+                    if (s.Length == 0) continue;
+                    int tab = s.IndexOf('\t');
+                    if (tab <= 0) continue;
+                    string key = s.Substring(0, tab).Trim();
+                    if (!existingKeys.Contains(key))
+                    {
+                        missingLines.Add(raw.TrimEnd('\r', '\n'));
+                        existingKeys.Add(key);
+                    }
+                }
+
+                if (missingLines.Count > 0)
+                {
+                    StringBuilder sb = new StringBuilder(origText);
+                    if (sb.Length > 0 && sb[sb.Length - 1] != '\n') sb.Append(nl);
+                    foreach (string ml in missingLines)
+                    {
+                        sb.Append(ml);
+                        sb.Append(nl);
+                    }
+                    byte[] bodyBytes = new UTF8Encoding(false).GetBytes(sb.ToString());
+                    byte[] outBytes;
+                    if (hasBom)
+                    {
+                        outBytes = new byte[3 + bodyBytes.Length];
+                        outBytes[0] = 0xEF; outBytes[1] = 0xBB; outBytes[2] = 0xBF;
+                        Buffer.BlockCopy(bodyBytes, 0, outBytes, 3, bodyBytes.Length);
+                    }
+                    else
+                    {
+                        outBytes = bodyBytes;
+                    }
+                    string dstLoc = Path.Combine(modRoot, relLoc.Replace('/', Path.DirectorySeparatorChar));
+                    string dstLocDir = Path.GetDirectoryName(dstLoc);
+                    if (!string.IsNullOrEmpty(dstLocDir)) Directory.CreateDirectory(dstLocDir);
+                    TextFile.WriteBytesAtomic(dstLoc, outBytes);
+                }
+            }
+        }
+
+        private static string ExtractMissingIniSections(string upstreamText, string patchText)
+        {
+            HashSet<string> existingHeaders = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (string raw in upstreamText.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None))
+            {
+                string t = raw.Trim();
+                if (t.StartsWith("[") && t.EndsWith("]"))
+                    existingHeaders.Add(t);
+            }
+
+            StringBuilder result = new StringBuilder();
+            string curHeader = null;
+            StringBuilder curBlock = null;
+            Action flushBlock = delegate
+            {
+                if (curHeader != null && curBlock != null && !existingHeaders.Contains(curHeader))
+                {
+                    existingHeaders.Add(curHeader);
+                    result.Append(curBlock.ToString().TrimEnd('\r', '\n'));
+                    result.Append("\r\n\r\n");
+                }
+            };
+
+            foreach (string raw in patchText.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None))
+            {
+                string t = raw.Trim();
+                if (t.StartsWith("[") && t.EndsWith("]"))
+                {
+                    flushBlock();
+                    curHeader = t;
+                    curBlock = new StringBuilder();
+                    curBlock.AppendLine(raw);
+                }
+                else if (curBlock != null)
+                {
+                    curBlock.AppendLine(raw);
+                }
+            }
+            flushBlock();
+            return result.ToString().TrimEnd('\r', '\n');
         }
 
         private static bool IsModAlreadyTopInLoadOrder(string loadOrderPath, string modName)

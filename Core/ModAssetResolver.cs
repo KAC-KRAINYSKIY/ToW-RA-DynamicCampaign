@@ -16,7 +16,29 @@ namespace ToWDynamicCampaign
     /// </summary>
     public static class ModAssetResolver
     {
+        public static string ResolveBundledAssetsRoot()
+        {
+            string baseDir = AppDomain.CurrentDomain.BaseDirectory;
+            if (!string.IsNullOrEmpty(baseDir))
+            {
+                string c1 = Path.Combine(Path.Combine(baseDir, "Data"), "ModAssets");
+                if (Directory.Exists(c1)) return c1;
+            }
+            string appRoot = Loc.ResolveDefaultAppRoot();
+            if (!string.IsNullOrEmpty(appRoot))
+            {
+                string c2 = Path.Combine(Path.Combine(appRoot, "Data"), "ModAssets");
+                if (Directory.Exists(c2)) return c2;
+            }
+            return string.Empty;
+        }
+
         public static List<string> CollectActiveModRoots(string gameRoot, string overlayModName)
+        {
+            return CollectActiveModRoots(gameRoot, overlayModName, true);
+        }
+
+        public static List<string> CollectActiveModRoots(string gameRoot, string overlayModName, bool includeBundledAssets)
         {
             List<string> result = new List<string>();
             if (string.IsNullOrEmpty(gameRoot)) return result;
@@ -99,12 +121,26 @@ namespace ToWDynamicCampaign
             foreach (string wr in workshopRoots)
                 tryAddDir(wr);
 
+            // 5. Bundled Dynamic Campaign mod assets (after upstream user mods so user overrides win,
+            //    while ensuring all built-in custom squads & localizations are visible even on vanilla installs).
+            if (includeBundledAssets)
+            {
+                string bundled = ResolveBundledAssetsRoot();
+                if (!string.IsNullOrEmpty(bundled))
+                    tryAddDir(bundled);
+            }
+
             return result;
         }
 
         public static List<string> GetSearchRoots(string gameRoot, string overlayModName)
         {
-            List<string> roots = CollectActiveModRoots(gameRoot, overlayModName);
+            return GetSearchRoots(gameRoot, overlayModName, true);
+        }
+
+        public static List<string> GetSearchRoots(string gameRoot, string overlayModName, bool includeBundledAssets)
+        {
+            List<string> roots = CollectActiveModRoots(gameRoot, overlayModName, includeBundledAssets);
             if (!string.IsNullOrEmpty(gameRoot))
                 roots.Add(gameRoot);
             return roots;
@@ -117,6 +153,11 @@ namespace ToWDynamicCampaign
         /// </summary>
         public static string ResolveReadPath(string gameRoot, string overlayModName, string relativePath)
         {
+            return ResolveReadPath(gameRoot, overlayModName, relativePath, true);
+        }
+
+        public static string ResolveReadPath(string gameRoot, string overlayModName, string relativePath, bool includeBundledAssets)
+        {
             if (string.IsNullOrEmpty(gameRoot) || string.IsNullOrEmpty(relativePath))
                 return string.Empty;
 
@@ -124,7 +165,7 @@ namespace ToWDynamicCampaign
             if (norm.Length == 0) return string.Empty;
             string osRel = norm.Replace('/', Path.DirectorySeparatorChar);
 
-            List<string> roots = GetSearchRoots(gameRoot, overlayModName);
+            List<string> roots = GetSearchRoots(gameRoot, overlayModName, includeBundledAssets);
             foreach (string root in roots)
             {
                 if (string.IsNullOrEmpty(root) || !Directory.Exists(root)) continue;

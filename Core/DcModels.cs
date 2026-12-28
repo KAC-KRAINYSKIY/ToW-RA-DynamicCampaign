@@ -22,6 +22,7 @@ namespace ToWDynamicCampaign
         public int RpCost;
         public int MpCost;
         public int ApCost;
+        public int InitialVeteranLevel; // Optional: 0=default (1=regular); 2=veteran, 3=elite
         public List<string> Prerequisites = new List<string>();
         public List<string> Tags = new List<string>(); // Hidden unit classification tags (Infantry, Detachment, Light_Tank, Medium_Tank, Heavy_Tank, AT_gun, tow_AA_gun, motorized_AA_gun, MG, Artillery, ArmoredCar, SPG)
         public string Description;

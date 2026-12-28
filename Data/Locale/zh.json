@@ -94,7 +94,7 @@
     "eastern_front": "东线战场：库尔斯克与草原会战 (1941-1945)"
   },
   "faction": {
-    "RUS": "苏联红军 (USSR 1941-1945)",
+    "RUS": "苏联工农红军 (USSR 1941-1945)",
     "GER": "德国国防军 (Wehrmacht 1941-1945)"
   },
   "terrain": {
@@ -271,7 +271,6 @@
     "support_loaded": "已装填：{0}（当前 {1}/{2}）",
     "aar_no_save": "未在 Users\\* 下检测到新的 DC_CONQUEST 结算存档（可手动确认胜负或指定存档目录）。",
     "aar_loaded_save": "已自动读取存档：{0}（存活条目 {1}，结果：{2}）",
-    "aar_synced_skills": " + 已同步加点后技能/军衔/勋章 ({0})",
     "dmg_destroyed_tow": "载具被击毁(可拖曳大修)",
     "dmg_destroyed_total": "战斗中完全损毁",
     "dmg_missing_total": "战后失踪/完全损毁",
@@ -335,7 +334,7 @@
       "status_rollback": "已回退至第 {0} 天快照。",
       "status_reroll": "已重新随机抽取今日战场：{0}",
       "status_generated": "已生成 {0} 任务 Mod：{1}",
-      "status_launched": "已直连启动 Day {0}（+campaign {1} +mission {2}），结算加点完成或局内点击 Restart 后将自动退出...",
+      "status_launched": "已启动 Day {0}（+campaign {1} +mission {2}）",
       "status_restarted": "检测到局内 Restart / 中途退出，已自动退出游戏并回到 Day {0} 战前状态（点击「生成任务并启动游戏」即可重新开始）。",
       "status_auto_settle": "检测到 Day {0} 结算加点完成，正在自动结算（战果读取自 autoend_ebs_*）...",
       "status_exited_no_save": "游戏已退出，但未检测到新的结算存档（可点击“战后扫描存档并结算”手动处理）。",
@@ -363,16 +362,13 @@
       "line_player": "【我方出战力量】已勾选出战：{0} / {1} 单位   |   指挥点 (CP)：{2} / {3} {4}",
       "over_cap_warn": "  <<< 超出当前指挥编制上限，请在“核心部队”页调整或研发指挥编制！",
       "cap_ok": "(正常)",
-      "line_support": "【已装填战外支援】{0} 项可用支援（可在“核心部队与支援整备”页使用 RP 补充）",
+      "line_support": "【已装填战外支援】{0} 项可用支援",
       "state_running": "\r\n >>> [状态] 游戏运行中（Day {0}），胜利确认后将自动退出并结算...",
       "state_ready_settle": "\r\n >>> [状态] Day {0} 任务 Mod 已生成就绪。若上次未自动结算，请点击下方按钮扫描存档并结算。"
     },
     "tech": {
-      "hint_default": "单击节点查看详情，双击或点击右侧按钮消耗 TP 研发（绿色=已研发，金色=可立即研发，灰色=未满足前置/TP不足）",
+      "hint_default": "单击节点查看详情，双击消耗 TP 研发（绿色=已研发，金色=可立即研发，灰色=未满足前置/TP不足）",
       "hint_short": "单击科技树节点查看详情，双击可立即研发。",
-      "btn_edit": "编辑科技树 / 加单位",
-      "btn_unlock_default": "研发选中科技",
-      "btn_unlock_cost": "研发 ({0} TP)",
       "detail_fmt": "【{0}】 {1}   |   消耗 {2} TP   ({3})",
       "can_research": "可立即研发"
     },
@@ -380,8 +376,7 @@
       "cap_sub": "{0} TP | +{1}CP / +{2}编",
       "cap_sub_short": "{0}TP +{1}CP/+{2}编",
       "sup_sub": "{0} TP | 装填 {1} RP",
-      "unit_sub": "{0} TP | 征召 {1} RP",
-      "tooltip_extra": "\n服役年代：{0}-{1} | 满编人数：{2}"
+      "unit_sub": "{0} TP | 征召 {1} RP"
     },
     "roster": {
       "grp_shop": "部队征召",

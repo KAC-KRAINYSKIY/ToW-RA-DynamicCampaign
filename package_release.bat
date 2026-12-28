@@ -37,6 +37,10 @@ copy /y "%ROOT%ToW_DynamicCampaign.exe" "%STAGE%\ToW_DynamicCampaign.exe" >nul
 copy /y "%ROOT%Data\Factions\*.json" "%STAGE%\Data\Factions\" >nul
 copy /y "%ROOT%Data\Theaters\*.json" "%STAGE%\Data\Theaters\" >nul
 copy /y "%ROOT%Data\Locale\*.json" "%STAGE%\Data\Locale\" >nul
+if exist "%ROOT%Data\ModAssets" (
+  mkdir "%STAGE%\Data\ModAssets"
+  xcopy /e /i /y /q "%ROOT%Data\ModAssets\*" "%STAGE%\Data\ModAssets\" >nul
+)
 
 > "%STAGE%\Launch_TechTree_Editor.bat" (
   echo @echo off
@@ -74,7 +78,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "Add-Type -AssemblyName System.IO.Compression.FileSystem; " ^
   "$z = [System.IO.Compression.ZipFile]::OpenRead($zip); " ^
   "$entries = @($z.Entries | ForEach-Object { $_.FullName }); " ^
-  "$bad = @($entries | Where-Object { $_ -match '(^|[\\/])(saves|backups|Core|UI|tests|docs)([\\/]|$)|\.ini$' }); " ^
+  "$bad = @($entries | Where-Object { $_ -match '(^|[\\/])(saves|backups|Core|UI|tests|docs)([\\/]|$)|^ToW_DynamicCampaign\.ini$' }); " ^
   "$z.Dispose(); " ^
   "if ($entries.Count -eq 0) { Write-Error 'Archive is empty!'; exit 2 }; " ^
   "if ($bad.Count -gt 0) { Write-Error ('Forbidden dev/private files in zip: ' + ($bad -join ', ')); exit 2 }; " ^

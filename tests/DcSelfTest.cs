@@ -226,6 +226,7 @@ public static class DcSelfTest
 
             // 17. Portability checks: Steam VDF parser, writable data fallback, Workshop mod discovery/priority, cover overlay, font fallback
             TestPortabilityFeatures(gameRoot, tmpWork);
+            TestBundledModAssets(gameRoot, tmpWork);
 
             Console.WriteLine("\n=== SUMMARY: " + _passed + " passed, " + _failed + " failed ===");
             return _failed == 0 ? 0 : 2;
@@ -1720,6 +1721,152 @@ public static class DcSelfTest
         {
             Assert(f != null && f.Size >= 8.9f && !string.IsNullOrEmpty(f.Name),
                 "UiTheme.CreateFont returns valid fallback font (" + (f != null ? f.Name : "null") + ")");
+        }
+    }
+
+    private static void TestBundledModAssets(string gameRoot, string tmpWork)
+    {
+        // Point BaseDirectory lookup via Loc appRoot? ModAssetResolver checks AppDomain.CurrentDomain.BaseDirectory
+        // and Loc.ResolveDefaultAppRoot(); when running ToW_DcSelfTest.exe from %TEMP%, verify bundledRoot directly
+        // and copy Data\ModAssets into a fake app dir next to the test runner or verify via UnitCatalog/MissionAssembler.
+        string dcRoot = @"D:\AGY_WORKPLACE\ToW_Work\ToW_DynamicCampaign";
+        string bundledSrc = Path.Combine(Path.Combine(dcRoot, "Data"), "ModAssets");
+        Assert(Directory.Exists(bundledSrc), "Bundled Data\\ModAssets directory exists on disk");
+
+        // Temporarily mirror Data\ModAssets next to test exe so ResolveBundledAssetsRoot() finds it automatically
+        string testBaseModAssets = Path.Combine(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Data"), "ModAssets");
+        bool createdTempMirror = false;
+        try
+        {
+            if (!Directory.Exists(testBaseModAssets))
+            {
+                CopyDirRecursive(bundledSrc, testBaseModAssets);
+                createdTempMirror = true;
+            }
+
+            // Build a fake vanilla game root with ZERO external mods, real CP1251 human parts.ini & Local units.utf8
+            string fakeGame = Path.Combine(tmpWork, "fake_bundled_game");
+            string genSrc = Path.Combine(Path.Combine(gameRoot, "Generator"), "Kursk_Map_07");
+            string fakeGen = Path.Combine(Path.Combine(fakeGame, "Generator"), "Kursk_Map_07");
+            string fakeCamp = Path.Combine(Path.Combine(fakeGame, "Generator"), "CAMPAIGNS");
+            Directory.CreateDirectory(fakeGen);
+            Directory.CreateDirectory(fakeCamp);
+            CopyDir(genSrc, fakeGen);
+            File.Copy(Path.Combine(Path.Combine(Path.Combine(gameRoot, "Generator"), "CAMPAIGNS"), "trigger_attack.ini"), Path.Combine(fakeCamp, "trigger_attack.ini"));
+
+            string[] humanRels = new[]
+            {
+                "Data/Units/Human/Rus/Infantry/parts.ini",
+                "Data/Units/Human/Rus/Kursk1943_infantry/parts.ini",
+                "Data/Units/Human/Ger/Infantry/parts.ini",
+                "Data/Units/Human/Ger/Kursk1943_infantry/parts.ini",
+                "Data/Units/Human/Ger/Norm_infantry/parts.ini"
+            };
+            foreach (string rel in humanRels)
+            {
+                string src = Path.Combine(gameRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+                string dst = Path.Combine(fakeGame, rel.Replace('/', Path.DirectorySeparatorChar));
+                Directory.CreateDirectory(Path.GetDirectoryName(dst));
+                File.Copy(src, dst, true);
+            }
+            foreach (string lang in new[] { "zh", "en" })
+            {
+                string rel = "Local/" + lang + "/units.utf8";
+                string src = Path.Combine(gameRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+                string dst = Path.Combine(fakeGame, rel.Replace('/', Path.DirectorySeparatorChar));
+                Directory.CreateDirectory(Path.GetDirectoryName(dst));
+                File.Copy(src, dst, true);
+            }
+
+            // 1. UnitCatalog finds ALL 15 bundled squads + localized names on vanilla game root with zero external mods
+            UnitCatalog cat = UnitCatalog.Load(fakeGame, string.Empty);
+            string[] expectedSquads = new[]
+            {
+                "detachment/rus/rus_detachment_1941_04_01",
+                "detachment/rus/rus_detachment_1941_12_01",
+                "detachment/rus/rus_detachment_1942_12_01",
+                "detachment/rus/rus_detachment_1943_05_01",
+                "detachment/rus/rus_detachment_atr_1941_12",
+                "detachment/rus/rus_detachment_smg_1942_02",
+                "detachment/ger/ger_detachment_1941_02_01",
+                "detachment/ger/ger_detachment_1941_02_02",
+                "detachment/ger/ger_detachment_1943_05_01",
+                "detachment/ger/ger_detachment_1943_07_02",
+                "detachment/ger/ger_detachment_1944_05_01",
+                "detachment/ger/ger_detachment_1944_11_01",
+                "detachment/ger/ger_detachment_sturmpionier_1941",
+                "detachment/ger/ger_detachment_stosstrupp_1941",
+                "detachment/ger/ger_detachment_stalingrad_1942"
+            };
+            int foundCount = 0;
+            foreach (string sq in expectedSquads)
+            {
+                UnitCatalogEntry e = cat.Find(sq);
+                if (e != null) foundCount++;
+            }
+            UnitCatalogEntry atr = cat.Find("detachment/rus/rus_detachment_atr_1941_12");
+            UnitCatalogEntry smg = cat.Find("detachment/rus/rus_detachment_smg_1942_02");
+            Assert(foundCount == 15 && atr != null && atr.CrewSlots.Count == 7 && smg != null && smg.CrewSlots.Count == 10,
+                string.Format("UnitCatalog loads all 15/15 bundled squads on clean vanilla install (found={0}, atr={1}m, smg={2}m)",
+                    foundCount, atr != null ? atr.CrewSlots.Count : 0, smg != null ? smg.CrewSlots.Count : 0));
+
+            // 2. MissionAssembler deploys all 15 detachments, merges all 5 Human parts.ini preserving CP1251 prefixes,
+            //    merges Local\{zh,en}\units.utf8 preserving vanilla entries, and copies G41(W) & Rus_Solder_43_Winter fixes
+            string dataDir = Path.Combine(dcRoot, "Data");
+            FactionConfig rusF = FactionData.LoadFaction(dataDir, "RUS");
+            FactionConfig gerF = FactionData.LoadFaction(dataDir, "GER");
+            TheaterConfig thC = FactionData.LoadTheater(dataDir, "eastern_front");
+            CampaignEngine eng = new CampaignEngine(cat, rusF, gerF, thC);
+            MissionAssembler asm = new MissionAssembler(fakeGame, Path.Combine(tmpWork, "fake_bundled_bk"));
+            CampaignState st = new CampaignState { CurrentDay = 1, CurrentMode = "ATTACK", PlayerFactionId = "RUS", EnemyFactionId = "GER", CurrentMapId = "Kursk_Map_07" };
+            st.Roster.Add(new RosterUnit { Id = "DC_U0001", FullName = "detachment/rus/rus_detachment_atr_1941_12", Classification = "Detachment", Country = "rus", Deployed = true, Status = "Active", CurrentCrew = 7, MaxCrew = 7 });
+            st.Roster.Add(new RosterUnit { Id = "DC_U0002", FullName = "detachment/rus/rus_detachment_smg_1942_02", Classification = "Detachment", Country = "rus", Deployed = true, Status = "Active", CurrentCrew = 10, MaxCrew = 10 });
+            AiForcePlan plan = new AiForcePlan { DoctrineName = "Balanced" };
+            plan.Units.Add(new AiUnitSpec { FullName = "detachment/ger/ger_detachment_1943_05_01", Classification = "Detachment", CrewLevel = "regular", Cost = 33 });
+            MapEntryDef mapDef = new MapEntryDef { Id = "Kursk_Map_07", NameZh = "韦尔霍佩尼耶南", GeneratorFolder = "Kursk_Map_07", MapName = "kursk_map_07" };
+            MissionBuildResult res = asm.BuildMission(st, eng, mapDef, plan, false);
+
+            bool allPrefixesOk = true;
+            foreach (string rel in humanRels)
+            {
+                byte[] vb = File.ReadAllBytes(Path.Combine(gameRoot, rel.Replace('/', Path.DirectorySeparatorChar)));
+                byte[] mb = File.ReadAllBytes(Path.Combine(res.ModRoot, rel.Replace('/', Path.DirectorySeparatorChar)));
+                if (mb.Length <= vb.Length) { allPrefixesOk = false; break; }
+                for (int i = 0; i < vb.Length; i++) { if (vb[i] != mb[i]) { allPrefixesOk = false; break; } }
+            }
+            string rusInfMerged = File.ReadAllText(Path.Combine(res.ModRoot, @"Data\Units\Human\Rus\Infantry\parts.ini"), Encoding.GetEncoding(1251));
+            string zhMerged = File.ReadAllText(Path.Combine(res.ModRoot, @"Local\zh\units.utf8"), Encoding.UTF8);
+            string enMerged = File.ReadAllText(Path.Combine(res.ModRoot, @"Local\en\units.utf8"), Encoding.UTF8);
+            bool g41Deployed = File.Exists(Path.Combine(res.ModRoot, @"Data\Items\Weapons\Ger\7_92mm_Walter_G41W\unit.ini"));
+            bool winIconDeployed = File.Exists(Path.Combine(res.ModRoot, @"models\human\sk_0\rus\Rus_Solder_43_Winter\Rus_Solder_43_Winter.mat"));
+
+            Assert(allPrefixesOk &&
+                   rusInfMerged.Contains("[BackPackSet_R4112ATR_PTRS_Gunner]") &&
+                   rusInfMerged.Contains("[BackPackSet_R4202SMG_DP27_TT]") &&
+                   zhMerged.Contains("Detachment.Rus.rus_detachment_atr_1941_12") &&
+                   zhMerged.Contains("Tanks.Rus.T_34_85") &&
+                   enMerged.Contains("Detachment.Rus.rus_detachment_smg_1942_02") &&
+                   g41Deployed && winIconDeployed,
+                "MissionAssembler deploys all bundled squads, merges 5 CP1251 Human parts.ini + Local units.utf8, and includes G41(W)/winter fixes");
+        }
+        finally
+        {
+            if (createdTempMirror && Directory.Exists(testBaseModAssets))
+            {
+                try { Directory.Delete(testBaseModAssets, true); } catch { }
+            }
+        }
+    }
+
+    private static void CopyDirRecursive(string src, string dst)
+    {
+        Directory.CreateDirectory(dst);
+        foreach (string f in Directory.GetFiles(src, "*", SearchOption.AllDirectories))
+        {
+            string rel = f.Substring(src.Length).TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            string target = Path.Combine(dst, rel);
+            Directory.CreateDirectory(Path.GetDirectoryName(target));
+            File.Copy(f, target, true);
         }
     }
 

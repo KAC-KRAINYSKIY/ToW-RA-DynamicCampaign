@@ -315,7 +315,7 @@ namespace ToWDynamicCampaign
         {
             FactionConfig f = new FactionConfig();
             f.Id = "RUS";
-            f.NameZh = "苏联红军 (USSR 1941-1945)";
+            f.NameZh = "苏联工农红军 (USSR 1941-1945)";
             f.CountryCode = "rus";
             f.HumanUnitTank = "human/rus/tankman";
             f.HumanUnitInf = "human/rus/infantry";

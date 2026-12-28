@@ -251,17 +251,9 @@ namespace ToWDynamicCampaign
                 if (hit != null && _nodeById.ContainsKey(hit))
                 {
                     TechNodeDef n = _nodeById[hit];
-                    string extra = string.Empty;
-                    if (_engine != null && _engine.Units != null && !string.IsNullOrEmpty(n.UnitFullName))
-                    {
-                        UnitCatalogEntry u = _engine.Units.Find(n.UnitFullName);
-                        if (u != null)
-                        {
-                            if (!string.IsNullOrEmpty(u.ArmorSummary)) extra += "\n" + u.ArmorSummary;
-                            extra += Loc.F("ui.tech_canvas.tooltip_extra", u.StartYear, u.EndYear, Math.Max(1, u.CrewSlots.Count));
-                        }
-                    }
-                    string tip = Loc.TechNodeDisplayName(n, _engine != null ? _engine.Units : null) + "\n" + (n.Description ?? "") + extra;
+                    string desc = n.Description ?? string.Empty;
+                    string title = Loc.TechNodeDisplayName(n, _engine != null ? _engine.Units : null);
+                    string tip = string.IsNullOrEmpty(desc) ? title : (title + "\n" + desc);
                     _tooltip.SetToolTip(this, tip);
                 }
                 else

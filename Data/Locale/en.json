@@ -94,7 +94,7 @@
     "eastern_front": "Eastern Front: Kursk & Steppe Campaign (1941-1945)"
   },
   "faction": {
-    "RUS": "Red Army (USSR 1941-1945)",
+    "RUS": "Workers' and Peasants' Red Army (USSR 1941-1945)",
     "GER": "Wehrmacht (GER 1941-1945)"
   },
   "terrain": {
@@ -271,7 +271,6 @@
     "support_loaded": "Loaded: {0} ({1}/{2})",
     "aar_no_save": "No new DC_CONQUEST save found under Users\\* (you can browse manually).",
     "aar_loaded_save": "Loaded save: {0} ({1} surviving entries, Result: {2})",
-    "aar_synced_skills": " + synced post-battle skills/ranks/awards ({0})",
     "dmg_destroyed_tow": "Vehicle disabled (recoverable)",
     "dmg_destroyed_total": "Totally destroyed in battle",
     "dmg_missing_total": "MIA / Totally lost",
@@ -335,7 +334,7 @@
       "status_rollback": "Rolled back to Day {0} snapshot.",
       "status_reroll": "Re-rolled today's map: {0}",
       "status_generated": "Generated {0} mission mod: {1}",
-      "status_launched": "Launched Day {0} (+campaign {1} +mission {2}). Will auto-exit after Staff Skills or Restart...",
+      "status_launched": "Launched Day {0} (+campaign {1} +mission {2})",
       "status_restarted": "Detected in-game Restart / exit. Reset to pre-battle Day {0}.",
       "status_auto_settle": "Detected Day {0} post-battle Skills save. Settling from autoend_ebs_*...",
       "status_exited_no_save": "Game exited with no new save detected (click Scan & Settle manually).",
@@ -363,16 +362,13 @@
       "line_player": "[Player Force] Deployed: {0} / {1} units   |   CP: {2} / {3} {4}",
       "over_cap_warn": "  <<< Exceeds Command Cap! Adjust roster or research Command Cap!",
       "cap_ok": "(OK)",
-      "line_support": "[Off-map Support] {0} armed support(s) (refill with RP in Core Force tab)",
+      "line_support": "[Off-map Support] {0} armed support(s)",
       "state_running": "\r\n >>> [Status] Game running (Day {0}). Will auto-exit and settle upon confirmation...",
       "state_ready_settle": "\r\n >>> [Status] Day {0} mod is ready. If auto-settle didn't trigger, click Scan Save & Settle."
     },
     "tech": {
-      "hint_default": "Click a node for details, double-click or click button to research with TP (Green=Unlocked, Gold=Available, Gray=Locked)",
+      "hint_default": "Click a node for details, double-click to research with TP (Green=Unlocked, Gold=Available, Gray=Locked)",
       "hint_short": "Click a node for details, double-click to research.",
-      "btn_edit": "Edit Tech Tree / Units",
-      "btn_unlock_default": "Research Node",
-      "btn_unlock_cost": "Research ({0} TP)",
       "detail_fmt": "[{0}] {1}   |   Cost: {2} TP   ({3})",
       "can_research": "Ready"
     },
@@ -380,8 +376,7 @@
       "cap_sub": "{0} TP | +{1}CP / +{2}U",
       "cap_sub_short": "{0}TP +{1}CP/+{2}U",
       "sup_sub": "{0} TP | Load {1} RP",
-      "unit_sub": "{0} TP | Buy {1} RP",
-      "tooltip_extra": "\nYears: {0}-{1} | Crew: {2}"
+      "unit_sub": "{0} TP | Buy {1} RP"
     },
     "roster": {
       "grp_shop": "Recruit Units",

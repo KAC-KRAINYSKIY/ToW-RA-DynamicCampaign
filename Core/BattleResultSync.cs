@@ -78,7 +78,6 @@ namespace ToWDynamicCampaign
                         postSkillsEas = ReserveSavParser.ReadSaveReport(h.SaveDir, string.Empty);
                         if (postSkillsEas != null && postSkillsEas.SurvivingUnits.Count > 0)
                         {
-                            report.DiagnosticsNote += Loc.F("msg.aar_synced_skills", h.SaveFolderName);
                             break;
                         }
                     }

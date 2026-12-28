@@ -180,7 +180,6 @@ namespace ToWDynamicCampaign
             _dailyTab.MainActionRequested += OnMainActionClick;
             _dailyTab.RerollRequested += OnRerollMap;
 
-            _techTab.EditTreeRequested += OnOpenTechTreeEditor;
             _techTab.UnlockNodeRequested += delegate(object s, TechNodeEventArgs e) { TryUnlockNode(e.Node); };
 
             _rosterTab.BuyUnitRequested += OnBuyUnit;
@@ -546,20 +545,6 @@ namespace ToWDynamicCampaign
         }
 
         // --- Tab 2: Tech Tree ---
-
-        private void OnOpenTechTreeEditor(object sender, EventArgs e)
-        {
-            string facId = _state != null ? _state.PlayerFactionId : "RUS";
-            using (TechTreeEditorForm editor = new TechTreeEditorForm(_gameRoot, _appRoot, facId, _catalog))
-            {
-                editor.ShowDialog(this);
-                if (editor.AnySavedChanges && _state != null)
-                {
-                    ActivateCampaign(_state);
-                    SetStatus(Loc.T("ui.main.status_tech_reloaded"));
-                }
-            }
-        }
 
         private void TryUnlockNode(TechNodeDef node)
         {

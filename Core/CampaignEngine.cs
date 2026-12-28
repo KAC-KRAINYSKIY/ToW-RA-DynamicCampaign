@@ -547,6 +547,8 @@ namespace ToWDynamicCampaign
             st.Mp -= node.MpCost;
             st.Ap -= mpNeed;
             RosterUnit ru = CreateRosterUnit(st, node.UnitFullName, Units, false);
+            if (node.InitialVeteranLevel > ru.VeteranLevel)
+                ru.VeteranLevel = Math.Min(3, node.InitialVeteranLevel);
             ru.DisplayName = Loc.TechNodeDisplayName(node, Units);
             ru.BaseCost = node.MpCost;
 
