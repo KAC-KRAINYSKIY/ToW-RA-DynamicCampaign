@@ -32,11 +32,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "detachment/ger/ger_detachment_1941_02_02",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 1,
       "MpCost": 20,
       "ApCost": 10,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_inf_rifle"
       ],
@@ -54,11 +61,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "detachment/ger/ger_detachment_1941_02_01",
       "SupportPreset": "",
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 0,
       "MpCost": 30,
       "ApCost": 10,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         
       ],
@@ -76,11 +90,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "detachment/ger/ger_detachment_1943_05_01",
       "SupportPreset": "",
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 6,
       "MpCost": 33,
       "ApCost": 9,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_ger_detachment_stalingra"
       ],
@@ -98,11 +119,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "detachment/ger/ger_detachment_1943_07_02",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 6,
       "MpCost": 42,
       "ApCost": 10,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_inf_4305"
       ],
@@ -120,11 +148,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "detachment/ger/ger_detachment_1944_05_01",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 5,
       "MpCost": 36,
       "ApCost": 9,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_inf_4305"
       ],
@@ -142,11 +177,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "detachment/ger/ger_detachment_1944_11_01",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 8,
       "MpCost": 42,
       "ApCost": 9,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_inf_4405"
       ],
@@ -164,11 +206,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "detachment/ger/sniper_detachment",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 2,
       "MpCost": 7,
       "ApCost": 10,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         
       ],
@@ -179,18 +228,25 @@
     },
     {
       "Id": "ger_inf_assault41",
-      "NameZh": "突击步兵班 (41)",
+      "NameZh": "突击步兵班 (1941)",
       "Line": "",
       "Tier": 3,
       "Row": 1,
       "NodeKind": "Unit",
       "UnitFullName": "detachment/ger/ger_detachment_stosstrupp_1941",
-      "SupportPreset": null,
+      "SupportPreset": "",
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 4,
       "MpCost": 32,
       "ApCost": 10,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_inf_rifle"
       ],
@@ -208,11 +264,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "detachment/ger/at_squad_1941",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 1,
       "MpCost": 31,
       "ApCost": 10,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_inf_rifle"
       ],
@@ -230,11 +293,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "detachment/ger/ger_detachment_sturmpionier_1941",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 5,
       "MpCost": 36,
       "ApCost": 10,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_inf_assault41"
       ],
@@ -252,11 +322,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "detachment/ger/infantry_antitank_panzerschreck_detachment",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 4,
       "MpCost": 28,
       "ApCost": 10,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_inf_atr"
       ],
@@ -274,11 +351,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "detachment/ger/assault_squad_44_45",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 8,
       "MpCost": 44,
       "ApCost": 10,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_inf_pzgr_4307"
       ],
@@ -296,11 +380,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "detachment/ger/infantry_antitank_panzerfaust_detachment",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 6,
       "MpCost": 29,
       "ApCost": 10,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_inf_ps"
       ],
@@ -318,11 +409,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "detachment/ger/assault_ss_squad_44_45",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 10,
       "MpCost": 44,
       "ApCost": 10,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_inf_assault44"
       ],
@@ -340,11 +438,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "detachment/ger/kursk1943_scout_detachment_1",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 4,
       "MpCost": 17,
       "ApCost": 10,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_inf_4305"
       ],
@@ -362,11 +467,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "detachment/ger/kursk1943_fallschirmjager_detachment",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 12,
       "MpCost": 80,
       "ApCost": 10,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_inf_ss_assault44"
       ],
@@ -384,11 +496,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "hmg/ger/7_92mm_mg_34",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 0,
       "MpCost": 8,
       "ApCost": 10,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         
       ],
@@ -406,11 +525,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "hmg/ger/7_92mm_mg_42",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 3,
       "MpCost": 8,
       "ApCost": 10,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_hmg_mg34"
       ],
@@ -428,11 +554,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "mortar/ger/81mm_sgrw34",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 2,
       "MpCost": 50,
       "ApCost": 10,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         
       ],
@@ -450,11 +583,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "artillery/ger/37mm_pak_35_36",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 0,
       "MpCost": 20,
       "ApCost": 10,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         
       ],
@@ -472,11 +612,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "artillery/ger/20_28mm_s_pz_b_41_kursk1943",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 2,
       "MpCost": 15,
       "ApCost": 10,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         
       ],
@@ -494,11 +641,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "artillery/ger/76_2mm_zis_3_ger",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 4,
       "MpCost": 80,
       "ApCost": 10,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         
       ],
@@ -516,11 +670,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "artillery/ger/50mm_pak_38",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 3,
       "MpCost": 50,
       "ApCost": 10,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_at_pak36"
       ],
@@ -530,21 +691,57 @@
       "Description": "1940 年投产，50mm L/60 牵引式反坦克炮。"
     },
     {
-      "Id": "ger_at_pak9738",
-      "NameZh": "75mm PaK 97/38",
+      "Id": "ger_at_pak36t",
+      "NameZh": "47mm PaK 36(t)",
       "Line": "",
       "Tier": 2,
       "Row": 4,
       "NodeKind": "Unit",
-      "UnitFullName": "artillery/ger/75mm_pak_97_38",
+      "UnitFullName": "artillery/ger/47mm_pak_36_t",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
-      "RpCost": 4,
-      "MpCost": 75,
+      "RpCost": 2,
+      "MpCost": 35,
       "ApCost": 10,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_at_pak36"
+      ],
+      "Tags": [
+        "AT_gun"
+      ],
+      "Description": "捷克制 47mm L/43.4 反坦克炮，早期穿甲威力显著优于 37mm PaK 36。"
+    },
+    {
+      "Id": "ger_at_pak9738",
+      "NameZh": "75mm PaK 97/38",
+      "Line": "",
+      "Tier": 3,
+      "Row": 4,
+      "NodeKind": "Unit",
+      "UnitFullName": "artillery/ger/75mm_pak_97_38",
+      "SupportPreset": "",
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 3,
+      "MpCost": 75,
+      "ApCost": 10,
+      "InitialVeteranLevel": 0,
+      "Prerequisites": [
+        "ger_at_pak36t"
       ],
       "Tags": [
         "AT_gun"
@@ -560,11 +757,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "artillery/ger/75mm_pak_40",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 6,
       "MpCost": 110,
       "ApCost": 13,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_at_pak38"
       ],
@@ -582,11 +786,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "artillery/ger/88mm_pak_43_41",
       "SupportPreset": "",
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 10,
       "MpCost": 150,
       "ApCost": 18,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_at_pak40",
         "ger_flak_88"
@@ -605,11 +816,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "howitzer/ger/75mm_leig_18_kursk1943",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 4,
       "MpCost": 110,
       "ApCost": 13,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_mortar_81"
       ],
@@ -627,11 +845,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "howitzer/ger/150mm_sfh18",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 8,
       "MpCost": 200,
       "ApCost": 25,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_how_leig18"
       ],
@@ -649,11 +874,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "flak/ger/flak_1_38",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 2,
       "MpCost": 25,
       "ApCost": 5,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         
       ],
@@ -666,18 +898,25 @@
       "Id": "ger_flak_62",
       "NameZh": "Sd.Kfz.6/2 (37mm)",
       "Line": "",
-      "Tier": 2,
-      "Row": 20,
+      "Tier": 3,
+      "Row": 21,
       "NodeKind": "Unit",
       "UnitFullName": "flak/ger/sdkfz_6_2",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 4,
       "MpCost": 40,
       "ApCost": 10,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
-        "ger_flak_38"
+        "ger_flak_37"
       ],
       "Tags": [
         "motorized_AA_gun"
@@ -692,14 +931,21 @@
       "Row": 20,
       "NodeKind": "Unit",
       "UnitFullName": "flak/ger/sdkfz_7_1",
-      "SupportPreset": null,
+      "SupportPreset": "",
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
-      "RpCost": 5,
+      "RpCost": 6,
       "MpCost": 50,
       "ApCost": 10,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
-        "ger_flak_62"
+        "ger_flak_38"
       ],
       "Tags": [
         "motorized_AA_gun"
@@ -715,11 +961,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "flak/ger/flakpanzer_38t_l_(gepard)",
       "SupportPreset": "",
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 4,
       "MpCost": 70,
       "ApCost": 10,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_flak_71",
         "ger_lt_pz38t"
@@ -738,11 +991,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "flak/ger/88mm_flak_36_37",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 9,
       "MpCost": 130,
       "ApCost": 16,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_at_pak40"
       ],
@@ -760,11 +1020,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "armoredcar/ger/sdkfz_250_1_alt",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 2,
       "MpCost": 20,
       "ApCost": 10,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         
       ],
@@ -782,11 +1049,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "armoredcar/ger/sdkfz_222",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 0,
       "MpCost": 40,
       "ApCost": 10,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         
       ],
@@ -804,11 +1078,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "armoredcar/ger/ba_64_ger",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 1,
       "MpCost": 18,
       "ApCost": 10,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         
       ],
@@ -826,11 +1107,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "armoredcar/ger/panhard_178_(25mm_gun)",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 2,
       "MpCost": 50,
       "ApCost": 10,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         
       ],
@@ -848,11 +1136,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "armoredcar/ger/sdkfz_251_1_ausf_c",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 3,
       "MpCost": 25,
       "ApCost": 10,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_apc_250"
       ],
@@ -870,11 +1165,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "armoredcar/ger/sdkfz_231",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 2,
       "MpCost": 50,
       "ApCost": 10,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_recon_222"
       ],
@@ -892,11 +1194,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "armoredcar/ger/sdkfz_251_9_ausf_c",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 5,
       "MpCost": 50,
       "ApCost": 10,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_apc_251c",
         "ger_how_leig18"
@@ -915,11 +1224,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "armoredcar/ger/sdkfz_232_8rad",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 4,
       "MpCost": 50,
       "ApCost": 10,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_recon_231"
       ],
@@ -937,11 +1253,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "armoredcar/ger/sdkfz_251_17_ausf_c",
       "SupportPreset": "",
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 3,
       "MpCost": 60,
       "ApCost": 10,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_apc_251_9",
         "ger_recon_232"
@@ -960,11 +1283,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "armoredcar/ger/sdkfz_251_22_ausf_d",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 10,
       "MpCost": 150,
       "ApCost": 18,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_apc_251_9"
       ],
@@ -982,11 +1312,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "tanks/ger/pz_ib",
       "SupportPreset": "",
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 0,
       "MpCost": 25,
       "ApCost": 5,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         
       ],
@@ -1004,11 +1341,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "tanks/ger/pz_iiie",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 2,
       "MpCost": 120,
       "ApCost": 15,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         
       ],
@@ -1026,11 +1370,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "tanks/ger/pz_ivc",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 3,
       "MpCost": 160,
       "ApCost": 20,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         
       ],
@@ -1048,11 +1399,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "tanks/ger/pz_35t",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 2,
       "MpCost": 70,
       "ApCost": 10,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         
       ],
@@ -1070,11 +1428,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "tanks/ger/pz_iic",
       "SupportPreset": "",
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 2,
       "MpCost": 55,
       "ApCost": 10,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_pz_ib"
       ],
@@ -1092,11 +1457,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "tanks/ger/pz_iiif",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 3,
       "MpCost": 125,
       "ApCost": 15,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_mt_pz3e"
       ],
@@ -1114,11 +1486,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "tanks/ger/pz_ivf1",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 4,
       "MpCost": 210,
       "ApCost": 26,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_mt_pz4c"
       ],
@@ -1136,11 +1515,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "tanks/ger/pzkpfw_t_34",
       "SupportPreset": "",
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 6,
       "MpCost": 310,
       "ApCost": 38,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_cap_ba64",
         "ger_cap_zis3"
@@ -1159,11 +1545,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "tanks/ger/bataille_b1_bis",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 4,
       "MpCost": 150,
       "ApCost": 18,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_cap_panhard"
       ],
@@ -1181,11 +1574,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "tanks/ger/pz_iiij_l42",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 5,
       "MpCost": 180,
       "ApCost": 22,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_mt_pz3f"
       ],
@@ -1203,11 +1603,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "tanks/ger/pz_ivf2",
       "SupportPreset": "",
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 7,
       "MpCost": 270,
       "ApCost": 33,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_mt_pz4f1"
       ],
@@ -1225,11 +1632,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "tanks/ger/pz_38t_f",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 4,
       "MpCost": 100,
       "ApCost": 12,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_lt_pz35t"
       ],
@@ -1247,11 +1661,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "tanks/ger/pzkpfw_m_4",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 8,
       "MpCost": 310,
       "ApCost": 38,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_cap_t34"
       ],
@@ -1269,11 +1690,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "tanks/ger/pz_iif",
       "SupportPreset": "",
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 1,
       "MpCost": 70,
       "ApCost": 10,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_lt_pz2c"
       ],
@@ -1284,18 +1712,25 @@
     },
     {
       "Id": "ger_mt_pz3l",
-      "NameZh": "三号坦克 L 型 (长50)",
+      "NameZh": "三号坦克 L 型",
       "Line": "",
       "Tier": 4,
       "Row": 13,
       "NodeKind": "Unit",
       "UnitFullName": "tanks/ger/pz_iiil",
-      "SupportPreset": null,
+      "SupportPreset": "",
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 6,
       "MpCost": 230,
       "ApCost": 28,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_mt_pz3j"
       ],
@@ -1313,11 +1748,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "tanks/ger/pz_ivg",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 8,
       "MpCost": 330,
       "ApCost": 41,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_mt_pz4f2"
       ],
@@ -1335,11 +1777,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "tanks/ger/pz_iiim",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 7,
       "MpCost": 240,
       "ApCost": 30,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_mt_pz3l"
       ],
@@ -1357,11 +1806,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "tanks/ger/pz_iiin",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 6,
       "MpCost": 240,
       "ApCost": 30,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_mt_pz3l"
       ],
@@ -1379,11 +1835,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "tanks/ger/pz_ivh",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 9,
       "MpCost": 340,
       "ApCost": 42,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_mt_pz4g"
       ],
@@ -1401,11 +1864,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "tanks/ger/pz_vie_tiger",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 13,
       "MpCost": 700,
       "ApCost": 87,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_mt_pz4h"
       ],
@@ -1423,11 +1893,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "tanks/ger/pz_vd_panther_kursk1943",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 12,
       "MpCost": 640,
       "ApCost": 80,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_mt_pz4h"
       ],
@@ -1445,11 +1922,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "tanks/ger/pz_va_panther",
       "SupportPreset": "",
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 6,
       "MpCost": 650,
       "ApCost": 81,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_mt_panther_d"
       ],
@@ -1467,11 +1951,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "tanks/ger/pz_vib_(tiger_ii_porsche)",
       "SupportPreset": "",
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 16,
       "MpCost": 950,
       "ApCost": 118,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_ht_tiger1"
       ],
@@ -1489,11 +1980,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "tanks/ger/pz_vg_panther",
       "SupportPreset": "",
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 6,
       "MpCost": 660,
       "ApCost": 82,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_mt_panther_a"
       ],
@@ -1511,11 +2009,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "tanks/ger/pz_vib_(tiger_ii)",
       "SupportPreset": "",
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 18,
       "MpCost": 1100,
       "ApCost": 137,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_ht_tiger2_p"
       ],
@@ -1533,11 +2038,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "spg/ger/stug_iii_cd",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 4,
       "MpCost": 145,
       "ApCost": 18,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_mt_pz3e"
       ],
@@ -1555,11 +2067,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "spg/ger/wespe",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 6,
       "MpCost": 200,
       "ApCost": 25,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_how_leig18"
       ],
@@ -1577,11 +2096,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "spg/ger/stug_iii_e",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 5,
       "MpCost": 150,
       "ApCost": 18,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_spg_stug_cd"
       ],
@@ -1599,11 +2125,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "spg/ger/marder_ii",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 4,
       "MpCost": 190,
       "ApCost": 23,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_at_pak40"
       ],
@@ -1621,11 +2154,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "spg/ger/stug_iii_f",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 6,
       "MpCost": 190,
       "ApCost": 23,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_spg_stug_e"
       ],
@@ -1643,11 +2183,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "spg/ger/jagdpanzer_38t_(hetzer)",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 7,
       "MpCost": 240,
       "ApCost": 30,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_lt_pz38t"
       ],
@@ -1665,11 +2212,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "spg/ger/marder_iiih",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 6,
       "MpCost": 190,
       "ApCost": 23,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_spg_marder2"
       ],
@@ -1687,11 +2241,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "spg/ger/hummel",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 9,
       "MpCost": 220,
       "ApCost": 27,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_spg_wespe",
         "ger_how_150"
@@ -1710,11 +2271,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "spg/ger/stug_40_f8",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 7,
       "MpCost": 270,
       "ApCost": 33,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_spg_stug_f"
       ],
@@ -1732,11 +2300,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "spg/ger/nashorn",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 9,
       "MpCost": 390,
       "ApCost": 48,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_spg_marder3",
         "ger_flak_88"
@@ -1755,11 +2330,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "spg/ger/stuh_42",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 7,
       "MpCost": 260,
       "ApCost": 32,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_spg_stug_f8"
       ],
@@ -1777,11 +2359,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "spg/ger/stug_40_g",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 8,
       "MpCost": 290,
       "ApCost": 36,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_spg_stug_f8"
       ],
@@ -1799,11 +2388,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "spg/ger/brummbar",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 11,
       "MpCost": 550,
       "ApCost": 68,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_spg_stuh42"
       ],
@@ -1821,11 +2417,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "spg/ger/stug_iv",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 9,
       "MpCost": 285,
       "ApCost": 35,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_spg_stug_g"
       ],
@@ -1843,11 +2446,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "spg/ger/jagdpanzer_iv",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 9,
       "MpCost": 360,
       "ApCost": 45,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_mt_pz4h",
         "ger_spg_stug_g"
@@ -1866,11 +2476,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "spg/ger/ferdinand",
       "SupportPreset": "",
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 14,
       "MpCost": 880,
       "ApCost": 110,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_ht_tiger1"
       ],
@@ -1888,11 +2505,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "spg/ger/jagdpanzer_iv_70",
       "SupportPreset": "",
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 5,
       "MpCost": 570,
       "ApCost": 71,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_spg_jpz4"
       ],
@@ -1910,11 +2534,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "spg/ger/elefant",
       "SupportPreset": "",
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 2,
       "MpCost": 900,
       "ApCost": 112,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_spg_ferdinand"
       ],
@@ -1932,11 +2563,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "spg/ger/jagdpanther",
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 14,
       "MpCost": 700,
       "ApCost": 87,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_spg_jpz4_70",
         "ger_mt_panther_a"
@@ -1955,11 +2593,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "spg/ger/jagdtiger",
       "SupportPreset": "",
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 20,
       "MpCost": 1000,
       "ApCost": 125,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_spg_elefant",
         "ger_ht_tiger2_p"
@@ -1978,11 +2623,18 @@
       "NodeKind": "Support",
       "UnitFullName": null,
       "SupportPreset": "Art_Mortar_Ger_81mm_GrW_34",
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 3,
       "MpCost": 0,
       "ApCost": 25,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         
       ],
@@ -2000,11 +2652,18 @@
       "NodeKind": "Support",
       "UnitFullName": null,
       "SupportPreset": "Art_Support_Ger_105mm_leFH18M_L28_HE_8units_5calls",
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 6,
       "MpCost": 0,
       "ApCost": 45,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_sup_81m"
       ],
@@ -2022,11 +2681,18 @@
       "NodeKind": "Support",
       "UnitFullName": null,
       "SupportPreset": "Art_Support_Ger_150mm_sFH18_1_L30_HE_8units_5calls",
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 8,
       "MpCost": 0,
       "ApCost": 60,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_sup_105h"
       ],
@@ -2044,11 +2710,18 @@
       "NodeKind": "Support",
       "UnitFullName": null,
       "SupportPreset": "Art_Support_15cm_Nebelwerfer_41",
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 10,
       "MpCost": 0,
       "ApCost": 70,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_sup_150h"
       ],
@@ -2066,11 +2739,18 @@
       "NodeKind": "Support",
       "UnitFullName": null,
       "SupportPreset": "BattlePlane_Ger_Hs_129B_2_BK_37_3units",
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 11,
       "MpCost": 0,
       "ApCost": 80,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_sup_150h"
       ],
@@ -2088,11 +2768,18 @@
       "NodeKind": "CommandCap",
       "UnitFullName": null,
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 15,
       "CommandUnitsBonus": 6,
       "RpCost": 5,
       "MpCost": 0,
       "ApCost": 0,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         
       ],
@@ -2110,11 +2797,18 @@
       "NodeKind": "CommandCap",
       "UnitFullName": null,
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 20,
       "CommandUnitsBonus": 8,
       "RpCost": 9,
       "MpCost": 0,
       "ApCost": 0,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_cmd_1"
       ],
@@ -2132,11 +2826,18 @@
       "NodeKind": "CommandCap",
       "UnitFullName": null,
       "SupportPreset": null,
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 30,
       "CommandUnitsBonus": 10,
       "RpCost": 14,
       "MpCost": 0,
       "ApCost": 0,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_cmd_2"
       ],
@@ -2154,11 +2855,18 @@
       "NodeKind": "Unit",
       "UnitFullName": "detachment/ger/ger_detachment_stalingrad_1942",
       "SupportPreset": "",
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
       "CommandCapBonus": 0,
       "CommandUnitsBonus": 0,
       "RpCost": 4,
       "MpCost": 38,
       "ApCost": 5,
+      "InitialVeteranLevel": 0,
       "Prerequisites": [
         "ger_inf_assault41"
       ],
@@ -2166,6 +2874,93 @@
         
       ],
       "Description": "服役年份 1941-1945"
+    },
+    {
+      "Id": "ger_at_kwk39_plat",
+      "NameZh": "50mm KwK 39 平台炮",
+      "Line": "",
+      "Tier": 5,
+      "Row": 12,
+      "NodeKind": "Unit",
+      "UnitFullName": "artillery/ger/50mm_kwk39_platform",
+      "SupportPreset": "",
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 4,
+      "MpCost": 65,
+      "ApCost": 10,
+      "InitialVeteranLevel": 0,
+      "Prerequisites": [
+        "ger_mt_pz3l"
+      ],
+      "Tags": [
+        "AT_gun"
+      ],
+      "Description": "5 cm KwK 39 L/60 固定平台反坦克炮，360° 全向射界与加厚防盾，适合据点固守与反装甲伏击。"
+    },
+    {
+      "Id": "ger_flak_37",
+      "NameZh": "37mm FlaK 37 高炮",
+      "Line": "",
+      "Tier": 2,
+      "Row": 21,
+      "NodeKind": "Unit",
+      "UnitFullName": "flak/ger/37mm_flak_37",
+      "SupportPreset": "",
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 3,
+      "MpCost": 35,
+      "ApCost": 5,
+      "InitialVeteranLevel": 0,
+      "Prerequisites": [
+        "ger_flak_38"
+      ],
+      "Tags": [
+        "tow_AA_gun"
+      ],
+      "Description": "德军 3.7 cm FlaK 37 牵引式自动高射炮，360° 射界、高速连射，可有效压制步兵、轻装甲与低空目标。"
+    },
+    {
+      "Id": "ger_spg_panzerjager1",
+      "NameZh": "一号坦克歼击车",
+      "Line": "",
+      "Tier": 3,
+      "Row": 5,
+      "NodeKind": "Unit",
+      "UnitFullName": "spg/ger/panzerjager_i",
+      "SupportPreset": "",
+      "UnlockedUnits": [
+        
+      ],
+      "UnlockedSupports": [
+        
+      ],
+      "CommandCapBonus": 0,
+      "CommandUnitsBonus": 0,
+      "RpCost": 4,
+      "MpCost": 95,
+      "ApCost": 12,
+      "InitialVeteranLevel": 0,
+      "Prerequisites": [
+        "ger_at_pak36t"
+      ],
+      "Tags": [
+        "SPG"
+      ],
+      "Description": "在一号坦克 B 型底盘上加装捷克 4.7 cm PaK 36(t) 反坦克炮的早期敞开式坦克歼击车，机动轻便、火力凶猛。"
     }
   ]
 }

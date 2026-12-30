@@ -381,6 +381,38 @@ namespace ToWDynamicCampaign
             return node.NameZh ?? node.Id ?? string.Empty;
         }
 
+        public static string TechUnitDisplayName(TechNodeDef node, TechUnitUnlockDef unitDef, UnitCatalog catalog)
+        {
+            if (unitDef == null)
+                return TechNodeDisplayName(node, catalog);
+
+            bool isSingleDefault = node != null &&
+                (node.UnlockedUnits == null || node.UnlockedUnits.Count <= 1) &&
+                string.Equals(unitDef.UnitFullName, node.UnitFullName, StringComparison.OrdinalIgnoreCase);
+
+            if (isSingleDefault && string.IsNullOrEmpty(unitDef.NameZh))
+                return TechNodeDisplayName(node, catalog);
+
+            if (string.Equals(CurrentLanguage, "zh", StringComparison.OrdinalIgnoreCase))
+            {
+                if (!string.IsNullOrEmpty(unitDef.NameZh)) return unitDef.NameZh;
+                if (catalog != null && !string.IsNullOrEmpty(unitDef.UnitFullName))
+                {
+                    UnitCatalogEntry u = catalog.Find(unitDef.UnitFullName);
+                    if (u != null && !string.IsNullOrEmpty(u.DisplayName)) return u.DisplayName;
+                }
+                return node != null ? (node.NameZh ?? node.Id ?? string.Empty) : unitDef.UnitFullName;
+            }
+
+            if (catalog != null && !string.IsNullOrEmpty(unitDef.UnitFullName))
+            {
+                UnitCatalogEntry u = catalog.Find(unitDef.UnitFullName);
+                if (u != null && !string.IsNullOrEmpty(u.DisplayName)) return u.DisplayName;
+            }
+            if (!string.IsNullOrEmpty(unitDef.NameZh)) return unitDef.NameZh;
+            return TechNodeDisplayName(node, catalog);
+        }
+
         public static string ResolveDefaultAppRoot()
         {
             string baseDir = AppDomain.CurrentDomain.BaseDirectory;

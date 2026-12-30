@@ -182,6 +182,7 @@ namespace ToWDynamicCampaign
                 _unit.Id, Loc.LocalizedDisplayName(_unit.DisplayName), _unit.CurrentCrew, _unit.MaxCrew,
                 _unit.BattlesSurvived, _unit.Kills, _unit.HumanKills, _unit.TotalLossesMen, dmgTag);
 
+            CrewTransferService.BackfillMissingCrewJobs(_unit, _engine != null ? _engine.Units : null);
             _rosterPanel.Bind(_unit, _crewRef, _engine);
             _fallenPanel.Bind(_unit, _crewRef);
 

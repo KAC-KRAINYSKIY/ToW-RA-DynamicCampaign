@@ -217,9 +217,19 @@ namespace ToWDynamicCampaign
                     if (string.Equals(node.NodeKind, "CommandCap", StringComparison.OrdinalIgnoreCase))
                         sub = Loc.F("ui.tech_canvas.cap_sub", node.RpCost, node.CommandCapBonus, node.CommandUnitsBonus);
                     else if (string.Equals(node.NodeKind, "Support", StringComparison.OrdinalIgnoreCase))
-                        sub = Loc.F("ui.tech_canvas.sup_sub", node.RpCost, node.ApCost);
+                    {
+                        int sc = node.GetEffectiveSupports().Count;
+                        sub = sc > 1
+                            ? Loc.F("ui.tech_canvas.sup_multi_sub", node.RpCost, sc)
+                            : Loc.F("ui.tech_canvas.sup_sub", node.RpCost, node.ApCost);
+                    }
                     else
-                        sub = Loc.F("ui.tech_canvas.unit_sub", node.RpCost, node.MpCost);
+                    {
+                        int uc = node.GetEffectiveUnits().Count;
+                        sub = uc > 1
+                            ? Loc.F("ui.tech_canvas.unit_multi_sub", node.RpCost, uc)
+                            : Loc.F("ui.tech_canvas.unit_sub", node.RpCost, node.MpCost);
+                    }
 
                     Color subCol = unlocked ? Color.FromArgb(156, 232, 186) : (canUnlock ? Color.FromArgb(255, 224, 128) : Color.FromArgb(148, 158, 174));
                     using (Brush sb = new SolidBrush(subCol))
@@ -253,8 +263,36 @@ namespace ToWDynamicCampaign
                     TechNodeDef n = _nodeById[hit];
                     string desc = n.Description ?? string.Empty;
                     string title = Loc.TechNodeDisplayName(n, _engine != null ? _engine.Units : null);
-                    string tip = string.IsNullOrEmpty(desc) ? title : (title + "\n" + desc);
-                    _tooltip.SetToolTip(this, tip);
+                    System.Text.StringBuilder tipSb = new System.Text.StringBuilder();
+                    tipSb.Append(title);
+                    if (!string.IsNullOrEmpty(desc))
+                        tipSb.Append('\n').Append(desc);
+
+                    if (string.Equals(n.NodeKind, "Unit", StringComparison.OrdinalIgnoreCase))
+                    {
+                        List<TechUnitUnlockDef> uList = n.GetEffectiveUnits();
+                        if (uList.Count > 1)
+                        {
+                            foreach (TechUnitUnlockDef ud in uList)
+                            {
+                                string uName = Loc.TechUnitDisplayName(n, ud, _engine != null ? _engine.Units : null);
+                                tipSb.AppendFormat("\n• {0} ({1} RP)", uName, ud.MpCost);
+                            }
+                        }
+                    }
+                    else if (string.Equals(n.NodeKind, "Support", StringComparison.OrdinalIgnoreCase))
+                    {
+                        List<TechSupportUnlockDef> sList = n.GetEffectiveSupports();
+                        if (sList.Count > 1)
+                        {
+                            foreach (TechSupportUnlockDef sd in sList)
+                            {
+                                string sName = !string.IsNullOrEmpty(sd.NameZh) ? sd.NameZh : sd.SupportPreset;
+                                tipSb.AppendFormat("\n• {0} ({1} RP)", sName, sd.ApCost);
+                            }
+                        }
+                    }
+                    _tooltip.SetToolTip(this, tipSb.ToString());
                 }
                 else
                 {
@@ -289,6 +327,12 @@ namespace ToWDynamicCampaign
     public sealed class TechNodeEventArgs : EventArgs
     {
         public readonly TechNodeDef Node;
-        public TechNodeEventArgs(TechNodeDef node) { Node = node; }
+        public readonly TechUnitUnlockDef UnitEntry;
+        public TechNodeEventArgs(TechNodeDef node) : this(node, null) { }
+        public TechNodeEventArgs(TechNodeDef node, TechUnitUnlockDef unitEntry)
+        {
+            Node = node;
+            UnitEntry = unitEntry;
+        }
     }
 }

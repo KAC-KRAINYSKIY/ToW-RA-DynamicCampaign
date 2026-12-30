@@ -1,0 +1,460 @@
+{
+  "Id": "all_europe",
+  "NameZh": "全欧战场：东线与西线会战 (1941-1945)",
+  "Factions": [
+    "RUS",
+    "GER"
+  ],
+  "Maps": [
+    {
+      "Id": "Kursk_Map_01_rus",
+      "NameZh": "切尔卡斯科耶南郊",
+      "GeneratorFolder": "Kursk_Map_01_rus",
+      "MapName": "kursk_map_01_rus",
+      "TerrainTag": "丘陵村镇",
+      "WeatherDefault": "map_01",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "Kursk_Map_01_ger",
+      "NameZh": "切尔卡斯科耶防线",
+      "GeneratorFolder": "Kursk_Map_01_ger",
+      "MapName": "kursk_map_01_ger",
+      "TerrainTag": "丘陵村镇",
+      "WeatherDefault": "map_01",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "Kursk_Map_02_rus",
+      "NameZh": "布托沃高地",
+      "GeneratorFolder": "Kursk_Map_02_rus",
+      "MapName": "kursk_map_02_rus",
+      "TerrainTag": "开阔草原",
+      "WeatherDefault": "map_02",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "Kursk_Map_02_ger",
+      "NameZh": "布托沃突出部",
+      "GeneratorFolder": "Kursk_Map_02_ger",
+      "MapName": "kursk_map_02_ger",
+      "TerrainTag": "开阔草原",
+      "WeatherDefault": "map_02",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "Kursk_Map_03",
+      "NameZh": "杜布罗瓦河谷",
+      "GeneratorFolder": "Kursk_Map_03",
+      "MapName": "kursk_map_03",
+      "TerrainTag": "河谷林地",
+      "WeatherDefault": "map_03",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "kursk_map_04_rus",
+      "NameZh": "希尔采沃农庄",
+      "GeneratorFolder": "kursk_map_04_rus",
+      "MapName": "kursk_map_04_rus",
+      "TerrainTag": "田野农庄",
+      "WeatherDefault": "map_04",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "kursk_map_04_ger",
+      "NameZh": "希尔采沃反斜面",
+      "GeneratorFolder": "kursk_map_04_ger",
+      "MapName": "kursk_map_04_ger",
+      "TerrainTag": "田野农庄",
+      "WeatherDefault": "map_04",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "Kursk_Map_05",
+      "NameZh": "亚科夫列沃公路",
+      "GeneratorFolder": "Kursk_Map_05",
+      "MapName": "kursk_map_05",
+      "TerrainTag": "公路枢纽",
+      "WeatherDefault": "map_05",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "kursk_map_06",
+      "NameZh": "奥博扬走廊",
+      "GeneratorFolder": "kursk_map_06",
+      "MapName": "kursk_map_06",
+      "TerrainTag": "坦克平原",
+      "WeatherDefault": "map_06",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "Kursk_Map_07",
+      "NameZh": "韦尔霍佩尼耶南",
+      "GeneratorFolder": "Kursk_Map_07",
+      "MapName": "kursk_map_07",
+      "TerrainTag": "丘陵林带",
+      "WeatherDefault": "map_07",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "kursk_map_08_rus",
+      "NameZh": "韦尔霍佩尼耶北",
+      "GeneratorFolder": "kursk_map_08_rus",
+      "MapName": "kursk_map_08_rus",
+      "TerrainTag": "村镇防线",
+      "WeatherDefault": "map_08",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "Kursk_Map_09",
+      "NameZh": "诺沃谢洛夫卡",
+      "GeneratorFolder": "Kursk_Map_09",
+      "MapName": "kursk_map_09",
+      "TerrainTag": "交叉路口",
+      "WeatherDefault": "map_09",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "kursk_map_10_rus",
+      "NameZh": "卡利诺夫卡高地",
+      "GeneratorFolder": "kursk_map_10_rus",
+      "MapName": "kursk_map_10_rus",
+      "TerrainTag": "河谷高地",
+      "WeatherDefault": "map_10",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "Kursk_MP_MAP_01",
+      "NameZh": "普罗霍罗夫卡东原",
+      "GeneratorFolder": "Kursk_MP_MAP_01",
+      "MapName": "kursk_mp_map_01",
+      "TerrainTag": "装甲决战",
+      "WeatherDefault": "map_01",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "Kursk_MP_MAP_02",
+      "NameZh": "别尔哥罗德前哨",
+      "GeneratorFolder": "Kursk_MP_MAP_02",
+      "MapName": "kursk_mp_map_02",
+      "TerrainTag": "林地村落",
+      "WeatherDefault": "map_02",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "Kursk_MP_MAP_03",
+      "NameZh": "普肖尔河渡口",
+      "GeneratorFolder": "Kursk_MP_MAP_03",
+      "MapName": "kursk_mp_map_03",
+      "TerrainTag": "渡口争夺",
+      "WeatherDefault": "map_03",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "Kursk_Map_05_rus",
+      "NameZh": "亚科夫列沃反击战",
+      "GeneratorFolder": "Kursk_Map_05_rus",
+      "MapName": "kursk_map_05_rus",
+      "TerrainTag": "公路",
+      "WeatherDefault": "clear",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "Kursk_Map_07_Rus",
+      "NameZh": "韦尔霍佩尼耶高地",
+      "GeneratorFolder": "Kursk_Map_07_Rus",
+      "MapName": "kursk_map_07_rus",
+      "TerrainTag": "丘陵",
+      "WeatherDefault": "clear",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "kursk_map_08_ger",
+      "NameZh": "韦尔霍佩尼耶西线",
+      "GeneratorFolder": "kursk_map_08_ger",
+      "MapName": "kursk_map_08_ger",
+      "TerrainTag": "村镇",
+      "WeatherDefault": "clear",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "Kursk_MP_MAP_04",
+      "NameZh": "奥博扬外围田野",
+      "GeneratorFolder": "Kursk_MP_MAP_04",
+      "MapName": "kursk_mp_map_04",
+      "TerrainTag": "平原",
+      "WeatherDefault": "clear",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "Kursk_MP_MAP_05",
+      "NameZh": "普肖尔河畔林地",
+      "GeneratorFolder": "Kursk_MP_MAP_05",
+      "MapName": "kursk_mp_map_05",
+      "TerrainTag": "林地",
+      "WeatherDefault": "clear",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "WinterMap_01",
+      "NameZh": "冬战：雪原村庄",
+      "GeneratorFolder": "WinterMap_01",
+      "MapName": "WinterMap_01",
+      "TerrainTag": "雪原",
+      "WeatherDefault": "snow",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "WinterMap_02",
+      "NameZh": "冬战：冰封河谷",
+      "GeneratorFolder": "WinterMap_02",
+      "MapName": "WinterMap_02",
+      "TerrainTag": "雪地河谷",
+      "WeatherDefault": "snow",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "WinterMap_03",
+      "NameZh": "冬战：针叶林线",
+      "GeneratorFolder": "WinterMap_03",
+      "MapName": "WinterMap_03",
+      "TerrainTag": "雪林",
+      "WeatherDefault": "snow",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "WinterMap_04",
+      "NameZh": "冬战：风雪高地",
+      "GeneratorFolder": "WinterMap_04",
+      "MapName": "WinterMap_04",
+      "TerrainTag": "雪地丘陵",
+      "WeatherDefault": "snow",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "WinterMap_05",
+      "NameZh": "冬战：雪域铁路",
+      "GeneratorFolder": "WinterMap_05",
+      "MapName": "WinterMap_05",
+      "TerrainTag": "雪原村镇",
+      "WeatherDefault": "snow",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "WW2_Mokra",
+      "NameZh": "莫克拉森林",
+      "GeneratorFolder": "WW2_Mokra",
+      "MapName": "WW2_Mokra",
+      "TerrainTag": "林地",
+      "WeatherDefault": "clear",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "Caen_01_Cheux",
+      "NameZh": "卡昂：舍村",
+      "GeneratorFolder": "Caen_01_Cheux",
+      "MapName": "Caen_01_Cheux",
+      "TerrainTag": "诺曼底村镇",
+      "WeatherDefault": "map_06",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "Caen_02_Mondrainville",
+      "NameZh": "卡昂：蒙德兰维尔",
+      "GeneratorFolder": "Caen_02_Mondrainville",
+      "MapName": "Caen_02_Mondrainville",
+      "TerrainTag": "诺曼底农田",
+      "WeatherDefault": "map_04",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "Caen_04_Tourmauville",
+      "NameZh": "卡昂：图尔莫维尔",
+      "GeneratorFolder": "Caen_04_Tourmauville",
+      "MapName": "Caen_04_Tourmauville",
+      "TerrainTag": "河谷渡口",
+      "WeatherDefault": "map_04",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "Caen_05_Hill112",
+      "NameZh": "卡昂：112高地",
+      "GeneratorFolder": "Caen_05_Hill112",
+      "MapName": "Caen_05_Hill112",
+      "TerrainTag": "高地丘陵",
+      "WeatherDefault": "default",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "Caen_06_Cuv",
+      "NameZh": "卡昂：屈韦尔维尔",
+      "GeneratorFolder": "Caen_06_Cuv",
+      "MapName": "Caen_06_Cuv",
+      "TerrainTag": "诺曼底村镇",
+      "WeatherDefault": "map_04",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "Caen_07_Cagny",
+      "NameZh": "卡昂：卡尼",
+      "GeneratorFolder": "Caen_07_Cagny",
+      "MapName": "Caen_07_Cagny",
+      "TerrainTag": "开阔田野",
+      "WeatherDefault": "map_04",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "Caen_08_Four",
+      "NameZh": "卡昂：富尔",
+      "GeneratorFolder": "Caen_08_Four",
+      "MapName": "Caen_08_Four",
+      "TerrainTag": "丘陵村镇",
+      "WeatherDefault": "map_04",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "Caen_09_Brass",
+      "NameZh": "卡昂：布拉",
+      "GeneratorFolder": "Caen_09_Brass",
+      "MapName": "Caen_09_Brass",
+      "TerrainTag": "诺曼底农田",
+      "WeatherDefault": "map_04",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "L001_VillersBocage",
+      "NameZh": "诺曼底：维莱博卡日",
+      "GeneratorFolder": "L001_VillersBocage",
+      "MapName": "L001_VillersBocage",
+      "TerrainTag": "树篱城镇",
+      "WeatherDefault": "map_01",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "L002_Tilly",
+      "NameZh": "诺曼底：蒂利",
+      "GeneratorFolder": "L002_Tilly",
+      "MapName": "L002_Tilly",
+      "TerrainTag": "树篱村镇",
+      "WeatherDefault": "map_01",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "L003_Otto",
+      "NameZh": "诺曼底：奥托高地",
+      "GeneratorFolder": "L003_Otto",
+      "MapName": "L003_Otto",
+      "TerrainTag": "树篱丘陵",
+      "WeatherDefault": "map_05",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "L004_TillySurSer",
+      "NameZh": "诺曼底：蒂利叙尔瑟勒",
+      "GeneratorFolder": "L004_TillySurSer",
+      "MapName": "L004_TillySurSer",
+      "TerrainTag": "树篱村镇",
+      "WeatherDefault": "map_01",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "L005_Odon",
+      "NameZh": "诺曼底：奥东河",
+      "GeneratorFolder": "L005_Odon",
+      "MapName": "L005_Odon",
+      "TerrainTag": "河谷树篱",
+      "WeatherDefault": "map_01",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "L006_LeDesert",
+      "NameZh": "诺曼底：勒德塞尔",
+      "GeneratorFolder": "L006_LeDesert",
+      "MapName": "L006_LeDesert",
+      "TerrainTag": "雨夜树篱",
+      "WeatherDefault": "rain",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "L007_TotVir",
+      "NameZh": "诺曼底：图瓦维尔",
+      "GeneratorFolder": "L007_TotVir",
+      "MapName": "L007_TotVir",
+      "TerrainTag": "树篱林地",
+      "WeatherDefault": "map_10",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "L008_Perie",
+      "NameZh": "诺曼底：佩里耶",
+      "GeneratorFolder": "L008_Perie",
+      "MapName": "L008_Perie",
+      "TerrainTag": "雨战村镇",
+      "WeatherDefault": "rain",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "WW2_Falaise",
+      "NameZh": "诺曼底：法莱斯",
+      "GeneratorFolder": "WW2_Falaise",
+      "MapName": "WW2_Falaise",
+      "TerrainTag": "丘陵农田",
+      "WeatherDefault": "map_01",
+      "HasAttack": true,
+      "HasDefend": true
+    },
+    {
+      "Id": "WW2_Montherme",
+      "NameZh": "法国：蒙泰尔梅",
+      "GeneratorFolder": "WW2_Montherme",
+      "MapName": "WW2_Montherme",
+      "TerrainTag": "河谷山地",
+      "WeatherDefault": "map_01",
+      "HasAttack": true,
+      "HasDefend": true
+    }
+  ]
+}

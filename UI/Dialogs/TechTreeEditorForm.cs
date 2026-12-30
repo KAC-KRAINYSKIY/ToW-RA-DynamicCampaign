@@ -640,6 +640,8 @@ namespace ToWDynamicCampaign
                 NodeKind = _selected.NodeKind,
                 UnitFullName = _selected.UnitFullName,
                 SupportPreset = _selected.SupportPreset,
+                UnlockedUnits = CloneUnitUnlocks(_selected.UnlockedUnits),
+                UnlockedSupports = CloneSupportUnlocks(_selected.UnlockedSupports),
                 CommandCapBonus = _selected.CommandCapBonus,
                 CommandUnitsBonus = _selected.CommandUnitsBonus,
                 RpCost = _selected.RpCost,
@@ -872,6 +874,24 @@ namespace ToWDynamicCampaign
                 }
             }
             if (cb.Items.Count > 0) cb.SelectedIndex = 0;
+        }
+
+        private static List<TechUnitUnlockDef> CloneUnitUnlocks(List<TechUnitUnlockDef> src)
+        {
+            List<TechUnitUnlockDef> res = new List<TechUnitUnlockDef>();
+            if (src == null) return res;
+            foreach (TechUnitUnlockDef u in src)
+                if (u != null) res.Add(u.Clone());
+            return res;
+        }
+
+        private static List<TechSupportUnlockDef> CloneSupportUnlocks(List<TechSupportUnlockDef> src)
+        {
+            List<TechSupportUnlockDef> res = new List<TechSupportUnlockDef>();
+            if (src == null) return res;
+            foreach (TechSupportUnlockDef s in src)
+                if (s != null) res.Add(s.Clone());
+            return res;
         }
 
         private sealed class NodeRefItem

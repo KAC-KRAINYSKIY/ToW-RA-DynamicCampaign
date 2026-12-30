@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<items>
+
+	<defines>
+		<define name = "GUITexture" scale = "2.0">data/gui/ingame/ingame.mat</define>
+	</defines>
+
+
+	<item name = "AwardsWindowEx.MaxAwards" type = "int" value = "10"/>
+	<item name = "AwardsWindowEx.AwardRectBig" type = "GRegion" x = "0" y = "0" width = "45" height = "45"/>
+	<item name = "AwardsWindowEx.AwardRectSmall" type = "GRegion" x = "0" y = "0" width = "45" height = "45"/>
+
+<!-- AWARD BUTTON -->
+
+	<item name = "AwardsWindowEx.AwardButton" type = "BaseButtonEx">
+		<winrect x = "0" y = "0" width = "37" height = "37"/>
+	</item>
+
+	<item name = "AwardsWindowEx.AwardButton.States" type = "CheckedButtonGuiItem"/>
+
+	<item name = "AwardsWindowEx.AwardButton.States.Active" type = "GuiItem"/>
+
+	<item name = "AwardsWindowEx.AwardButton.States.Disabled" type = "GuiItem"/>
+
+	<item name = "AwardsWindowEx.AwardButton.States.Highlighted" type = "GuiItem">
+		<usedby>F_FRONT_END</usedby>
+		<texture><defvalue name = "GUITexture"/></texture>
+		<texrect x = "1817" y = "77" width = "45" height = "45"/>
+	</item>
+
+	<item name = "AwardsWindowEx.AwardButton.States.Pushed" type = "GuiItem">
+		<usedby>F_FRONT_END</usedby>
+		<texture><defvalue name = "GUITexture"/></texture>
+		<texrect x = "1770" y = "101" width = "45" height = "45"/>
+	</item>
+
+	<item name = "AwardsWindowEx.AwardButton.States.PushedAndHighlighted" type = "GuiItem">
+		<usedby>F_FRONT_END</usedby>
+		<texture><defvalue name = "GUITexture"/></texture>
+		<texrect x = "1817" y = "77" width = "45" height = "45"/>
+	</item>
+
+</items>

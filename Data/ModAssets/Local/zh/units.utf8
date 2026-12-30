@@ -13,6 +13,14 @@ Detachment.Rus.rus_detachment_smg_1942_02.short	坦克旅冲锋枪班 (42.02)
 Human.Rus.Gvardiya	苏军近卫步兵
 Detachment.Rus.rus_detachment_guards_tankrider_1943	近卫坦克骑兵班 (1943.11)
 Detachment.Rus.rus_detachment_guards_tankrider_1943.short	近卫坦克骑兵 (43.11)
+Detachment.Rus.rus_detachment_recon_1941_04	团属侦察班 (1941.04)
+Detachment.Rus.rus_detachment_recon_1941_04.short	团属侦察班 (41.04)
+Detachment.Rus.rus_detachment_recon_1942_12	师属侦察班 (1942.12)
+Detachment.Rus.rus_detachment_recon_1942_12.short	师属侦察班 (42.12)
+Detachment.Rus.rus_detachment_guards_rifle_1942	近卫步兵班 (1942.12)
+Detachment.Rus.rus_detachment_guards_rifle_1942.short	近卫步兵班 (42.12)
+Detachment.Rus.rus_detachment_guards_rifle_1945	近卫步兵班 (1945)
+Detachment.Rus.rus_detachment_guards_rifle_1945.short	近卫步兵班 (45)
 Detachment.Ger.ger_detachment_1941_02_01	德军步兵班 (1941.02)
 Detachment.Ger.ger_detachment_1941_02_01.short	步兵班 (1941.02)
 Detachment.Ger.ger_detachment_1941_02_02	德军治安警卫班 (1941.02)
@@ -31,3 +39,19 @@ Detachment.Ger.ger_detachment_stosstrupp_1941	德军步兵临编突击队 (1941)
 Detachment.Ger.ger_detachment_stosstrupp_1941.short	步兵临编突击队 (41)
 Detachment.Ger.ger_detachment_stalingrad_1942	德军斯大林格勒城市突击班 (1942.10)
 Detachment.Ger.ger_detachment_stalingrad_1942.short	斯大林格勒突击班 (42.10)
+Artillery.Ger.47mm_PaK_36_t	4.7 cm PaK 36(t)（47毫米反坦克炮）
+Artillery.Ger.47mm_PaK_36_t.short	PaK 36(t)
+Tanks.Rus.Valentine_IX_rus	瓦伦丁 IX（57毫米中型坦克）
+Tanks.Rus.Valentine_IX_rus.short	瓦伦丁 IX
+Artillery.Rus.37mm_M30	37mm 1-K（1930年式反坦克炮）
+Artillery.Rus.37mm_M30.short	37mm 1-K
+Artillery.Rus.76mm_M1902	76.2mm M1902/30（师属野战炮）
+Artillery.Rus.76mm_M1902.short	76mm M1902
+Artillery.Rus.76mm_M1938	76.2mm 3-K（1938年式高射炮）
+Artillery.Rus.76mm_M1938.short	76mm 3-K
+Artillery.Ger.50mm_KwK39_Platform	5 cm KwK 39 平台炮（50毫米固定反坦克炮）
+Artillery.Ger.50mm_KwK39_Platform.short	5cm KwK39平台
+Flak.Ger.37mm_FlaK_37	3.7 cm FlaK 37（37毫米牵引高射炮）
+Flak.Ger.37mm_FlaK_37.short	37mm FlaK 37
+SPG.Ger.Panzerjager_I	一号坦克歼击车（47毫米 PaK(t)）
+SPG.Ger.Panzerjager_I.short	一号坦歼

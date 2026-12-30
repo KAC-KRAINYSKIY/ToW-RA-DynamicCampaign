@@ -32,13 +32,22 @@ namespace ToWDynamicCampaign
             CrewReferenceData data = new CrewReferenceData();
             if (string.IsNullOrEmpty(gameRoot) || !Directory.Exists(gameRoot)) return data;
 
+            string bundledRoot = ModAssetResolver.ResolveBundledAssetsRoot();
+
             string ranksIni = ModAssetResolver.ResolveReadPath(gameRoot, overlayModName, "Data/Settings/ranks.ini");
-            string awardsIni = ModAssetResolver.ResolveReadPath(gameRoot, overlayModName, "Data/Settings/awards.ini");
+            string awardsIni = ModAssetResolver.ResolveReadPath(gameRoot, overlayModName, "Data/Settings/awards.ini", false);
             if (!string.IsNullOrEmpty(ranksIni)) data.LoadRanksIni(ranksIni);
             if (!string.IsNullOrEmpty(awardsIni)) data.LoadAwardsIni(awardsIni);
+            if (!string.IsNullOrEmpty(bundledRoot))
+            {
+                string bundledAwardsPatch = Path.Combine(bundledRoot, Path.Combine("SettingsPatches", "awards_rus.ini"));
+                if (File.Exists(bundledAwardsPatch)) data.AppendAwardsIni(bundledAwardsPatch);
+            }
 
             // Load fallback locales first, then overlay active Loc.GameLocale on top so
             // switching between ZH / EN / other languages displays matching ranks and medals.
+            // IMPORTANT: resolve upstream awards.utf8 WITHOUT bundled assets first so the
+            // partial bundled patch file never shadows vanilla/upstream award names!
             string activeLoc = string.IsNullOrEmpty(Loc.GameLocale) ? "zh" : Loc.GameLocale;
             List<string> localeOrder = new List<string> { "zh", "en" };
             localeOrder.RemoveAll(delegate(string s) { return string.Equals(s, activeLoc, StringComparison.OrdinalIgnoreCase); });
@@ -48,8 +57,13 @@ namespace ToWDynamicCampaign
             {
                 string rPath = ModAssetResolver.ResolveReadPath(gameRoot, overlayModName, "Local/" + loc + "/ranks.utf8");
                 if (!string.IsNullOrEmpty(rPath)) data.LoadUtf8Table(rPath, data._rankZh);
-                string aPath = ModAssetResolver.ResolveReadPath(gameRoot, overlayModName, "Local/" + loc + "/awards.utf8");
+                string aPath = ModAssetResolver.ResolveReadPath(gameRoot, overlayModName, "Local/" + loc + "/awards.utf8", false);
                 if (!string.IsNullOrEmpty(aPath)) data.LoadUtf8Table(aPath, data._awardZh);
+                if (!string.IsNullOrEmpty(bundledRoot))
+                {
+                    string bAwardsLoc = Path.Combine(bundledRoot, Path.Combine("Local", Path.Combine(loc, "awards.utf8")));
+                    if (File.Exists(bAwardsLoc)) data.LoadUtf8Table(bAwardsLoc, data._awardZh);
+                }
             }
             return data;
         }
@@ -93,6 +107,26 @@ namespace ToWDynamicCampaign
                 {
                     _awardKeyById[id] = key;
                     id++;
+                }
+            }
+        }
+
+        private void AppendAwardsIni(string patchPath)
+        {
+            if (!File.Exists(patchPath)) return;
+            HashSet<string> existing = new HashSet<string>(_awardKeyById.Values, StringComparer.OrdinalIgnoreCase);
+            int nextId = 0;
+            foreach (int k in _awardKeyById.Keys)
+                if (k >= nextId) nextId = k + 1;
+
+            string text = File.ReadAllText(patchPath, Encoding.ASCII);
+            foreach (Match m in Regex.Matches(text, @"(?m)^\[([^\]]+)\]"))
+            {
+                string key = m.Groups[1].Value.Trim();
+                if (key.Length > 0 && existing.Add(key))
+                {
+                    _awardKeyById[nextId] = key;
+                    nextId++;
                 }
             }
         }
@@ -202,6 +236,7 @@ namespace ToWDynamicCampaign
             if (j == "recon") return Loc.T("common.role.recon");
             if (j == "engineer") return Loc.T("common.role.engineer");
             if (j == "infantry") return Loc.T("common.role.infantry");
+            if (j.StartsWith("passenger")) return Loc.T("common.role.member");
             return job;
         }
 

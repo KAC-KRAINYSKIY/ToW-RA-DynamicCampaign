@@ -227,6 +227,16 @@ public static class DcSelfTest
             // 17. Portability checks: Steam VDF parser, writable data fallback, Workshop mod discovery/priority, cover overlay, font fallback
             TestPortabilityFeatures(gameRoot, tmpWork);
             TestBundledModAssets(gameRoot, tmpWork);
+            TestBundledSovietAwards(gameRoot, tmpWork);
+            TestBundledSovietNamePool1941(gameRoot, tmpWork);
+            TestBattleDetailTelemetryAndResolver(gameRoot, tmpWork);
+            TestVehicleTacticalNumberPersistence(gameRoot, tmpWork);
+            TestCrewCombatBreakdown();
+            TestAviationSupportTimeoutAndLoadouts(gameRoot, tmpWork, catalog, supCat);
+            TestWinterMap03SwapFix(gameRoot, tmpWork, engine);
+            TestKurskMpMap02AttackerSpawn(gameRoot, tmpWork, engine);
+            TestWinterMap04DefenderSpawn(gameRoot, tmpWork, engine);
+            TestDirectFireCanisterAmmo(gameRoot, tmpWork);
 
             Console.WriteLine("\n=== SUMMARY: " + _passed + " passed, " + _failed + " failed ===");
             return _failed == 0 ? 0 : 2;
@@ -249,6 +259,7 @@ public static class DcSelfTest
 
         int parsedCount = 0;
         bool sawCapturedGer = false;
+        int parsedCrewJobs = 0;
         foreach (SaveHeaderInfo h in saves)
         {
             if (!h.HasReservesSav) continue;
@@ -262,11 +273,16 @@ public static class DcSelfTest
                 {
                     sawCapturedGer = true;
                 }
+                foreach (ParsedCrewMember cm in u.Crew)
+                {
+                    if (!string.IsNullOrEmpty(cm.Job)) parsedCrewJobs++;
+                }
             }
             if (parsedCount >= 5) break;
         }
         Assert(parsedCount >= 3, "ReserveSavParser parsed " + parsedCount + " real autoend_eas_* reservs.sav files");
         Assert(sawCapturedGer, "ReserveSavParser verified foreign/captured enemy tank in real Soviet save");
+        Assert(parsedCrewJobs > 0, "ReserveSavParser decoded non-empty AITypes$Job from ACUnit.ann[2] (" + parsedCrewJobs + " crew slots)");
     }
 
     private static void TestMissionAssembler(string realGameRoot, string tmpWork, CampaignState st, CampaignEngine engine)
@@ -553,6 +569,27 @@ public static class DcSelfTest
         CampaignEngine.EnsureCrewSlotsInitialized(unitB, engine.Units, engine.PlayerFaction);
         Assert(unitB.Crew.Count == 1 && unitB.Crew[0].IsFreshRecruit,
             "EnsureCrewSlotsInitialized populated fresh placeholder slot for un-fought unit");
+
+        // Verify BackfillMissingCrewJobs repairs empty jobs for T-34-85 (5m) and 1941.04 rifle squad (11m)
+        // without overwriting already populated non-empty jobs.
+        RosterUnit t34JobTest = new RosterUnit { FullName = "tanks/rus/t_34_85", Classification = "Tanks", Crew = new List<CrewMemberState>() };
+        for (int i = 0; i < 5; i++) t34JobTest.Crew.Add(new CrewMemberState { SlotIndex = i, Job = (i == 0 ? "recon" : string.Empty) });
+        bool t34Changed = CrewTransferService.BackfillMissingCrewJobs(t34JobTest, engine.Units);
+        RosterUnit inf41JobTest = new RosterUnit { FullName = "detachment/rus/rus_detachment_1941_04_01", Classification = "Detachment", Crew = new List<CrewMemberState>() };
+        for (int i = 0; i < 11; i++) inf41JobTest.Crew.Add(new CrewMemberState { SlotIndex = i, Job = string.Empty });
+        bool inf41Changed = CrewTransferService.BackfillMissingCrewJobs(inf41JobTest, engine.Units);
+        Assert(t34Changed &&
+               t34JobTest.Crew[0].Job == "recon" &&
+               t34JobTest.Crew[1].Job == "driver" &&
+               t34JobTest.Crew[2].Job == "loader" &&
+               t34JobTest.Crew[3].Job == "machinegunner" &&
+               t34JobTest.Crew[4].Job == "shooter" &&
+               inf41Changed &&
+               inf41JobTest.Crew[0].Job == "commander" &&
+               inf41JobTest.Crew[1].Job == "machinegunner" &&
+               inf41JobTest.Crew[2].Job == "infantry" &&
+               inf41JobTest.Crew[5].Job == "sniper",
+            "BackfillMissingCrewJobs restores T-34-85 & 1941.04 squad jobs accurately without overwriting existing jobs");
 
         string msg;
         CrewMemberState ace = unitA.Crew[0];
@@ -1053,20 +1090,27 @@ public static class DcSelfTest
             });
         }
 
-        // Test every map from real on-disk Data\Theaters\eastern_front.json (27 maps) merged with default theater
+        // Test every map from real on-disk Data\Theaters\{eastern_front,all_europe}.json merged with default theaters
         List<MapEntryDef> mapsToTest = new List<MapEntryDef>();
         HashSet<string> seenMapIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         string realDataRoot = Path.Combine(Loc.ResolveDefaultAppRoot(), "Data");
         if (Directory.Exists(Path.Combine(realDataRoot, "Theaters")))
         {
-            TheaterConfig realEast = FactionData.LoadTheater(realDataRoot, "eastern_front");
-            if (realEast != null && realEast.Maps != null)
+            foreach (string tid in new[] { "eastern_front", "all_europe" })
             {
-                foreach (MapEntryDef m in realEast.Maps)
+                TheaterConfig realTh = FactionData.LoadTheater(realDataRoot, tid);
+                if (realTh != null && realTh.Maps != null)
                 {
-                    if (seenMapIds.Add(m.Id)) mapsToTest.Add(m);
+                    foreach (MapEntryDef m in realTh.Maps)
+                    {
+                        if (seenMapIds.Add(m.Id)) mapsToTest.Add(m);
+                    }
                 }
             }
+        }
+        foreach (MapEntryDef m in FactionData.BuildDefaultAllEuropeTheater().Maps)
+        {
+            if (seenMapIds.Add(m.Id)) mapsToTest.Add(m);
         }
         foreach (MapEntryDef m in engine.Theater.Maps)
         {
@@ -1074,6 +1118,13 @@ public static class DcSelfTest
         }
         if (!mapsToTest.Exists(m => string.Equals(m.GeneratorFolder, "Kursk_Map_05_rus", StringComparison.OrdinalIgnoreCase)))
             mapsToTest.Add(new MapEntryDef { Id = "Kursk_Map_05_rus", NameZh = "亚科夫列沃反击战", GeneratorFolder = "Kursk_Map_05_rus", MapName = "Kursk_Map_05_rus" });
+
+        HashSet<string> trimmedCheckIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "L001_VillersBocage", "L002_Tilly", "L003_Otto", "WW2_Montherme", "WinterMap_02"
+        };
+        float trimmedWorstRectGap = float.MaxValue;
+        string trimmedWorstCase = "";
 
         foreach (MapEntryDef map in mapsToTest)
         {
@@ -1096,6 +1147,7 @@ public static class DcSelfTest
                     string[] sp = n.InnerText.Trim().Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
                     pPts.Add(new[] { float.Parse(sp[0], System.Globalization.CultureInfo.InvariantCulture), float.Parse(sp[1], System.Globalization.CultureInfo.InvariantCulture) });
                 }
+                RectBounds dispRect = trimmedCheckIds.Contains(map.Id) ? SpawnLayoutSolver.ExtractRect(mXml, "DispositionRect_01") : null;
                 float minDist = float.MaxValue;
                 foreach (XmlNode n in mXml.SelectNodes("/mission/army[ArmyId='2']/groups/group/unit/Point"))
                 {
@@ -1107,6 +1159,15 @@ public static class DcSelfTest
                         float d = (float)Math.Sqrt((ex - p[0]) * (ex - p[0]) + (ey - p[1]) * (ey - p[1]));
                         if (d < minDist) minDist = d;
                     }
+                    if (dispRect != null)
+                    {
+                        float rd = SpawnLayoutSolver.DistanceToRect(ex, ey, dispRect);
+                        if (rd < trimmedWorstRectGap)
+                        {
+                            trimmedWorstRectGap = rd;
+                            trimmedWorstCase = string.Format("{0} {1} ({2:0}m)", map.Id, mode, rd);
+                        }
+                    }
                 }
                 tested++;
                 if (minDist < globalMinGap)
@@ -1116,8 +1177,10 @@ public static class DcSelfTest
                 }
             }
         }
-        Assert(tested >= 30 && globalMinGap >= 300f,
+        Assert(tested >= 90 && globalMinGap >= 300f,
             string.Format("All {0} map/mode missions keep safe player-enemy gap >= 300m (worst: {1})", tested, worstCase));
+        Assert(trimmedWorstRectGap >= 300f,
+            string.Format("Trimmed DispositionRect_01 keeps >= 300m gap from enemy units (worst: {0})", trimmedWorstCase));
     }
 
     private static void TestRealDiskDataValidation(string gameRoot, UnitCatalog catalog, SupportPresetCatalog supCat)
@@ -1148,6 +1211,16 @@ public static class DcSelfTest
         List<MapEntryDef> availMaps = CampaignEngine.GetAvailableMaps(realEast, gameRoot);
         Assert(availMaps.Count == realEast.Maps.Count && realEast.Maps.Count >= 25,
             "Real on-disk Eastern Front theater verified all " + availMaps.Count + "/" + realEast.Maps.Count + " maps on disk");
+
+        string realAllEuropePath = Path.Combine(Path.Combine(realDataRoot, "Theaters"), "all_europe.json");
+        Assert(File.Exists(realAllEuropePath), "Located real on-disk Data\\Theaters\\all_europe.json");
+        TheaterConfig realAllEurope = FactionData.LoadTheater(realDataRoot, "all_europe");
+        List<MapEntryDef> availEuMaps = CampaignEngine.GetAvailableMaps(realAllEurope, gameRoot);
+        Assert(realAllEurope.Maps.Count == 45 && availEuMaps.Count == realAllEurope.Maps.Count,
+            "Real on-disk All Europe theater verified all " + availEuMaps.Count + "/" + realAllEurope.Maps.Count + " maps on disk");
+        CampaignState euSt = CampaignEngine.CreateNewCampaign("全欧测试", "all_europe", "RUS", "GER", "Normal", "", catalog, realRus, realAllEurope, gameRoot);
+        Assert(euSt.TheaterId == "all_europe" && !string.IsNullOrEmpty(euSt.CurrentMapId),
+            "CreateNewCampaign with theaterId='all_europe' initialized cleanly (map=" + euSt.CurrentMapId + ")");
 
         // Negative test: ValidateFaction catches a starter roster unit not unlocked by StarterTechIds
         FactionConfig badFac = FactionData.BuildDefaultRusFaction();
@@ -1758,6 +1831,7 @@ public static class DcSelfTest
             {
                 "Data/Units/Human/Rus/Infantry/parts.ini",
                 "Data/Units/Human/Rus/Kursk1943_infantry/parts.ini",
+                "Data/Units/Human/Rus/Kursk1943_Sniper/parts.ini",
                 "Data/Units/Human/Ger/Infantry/parts.ini",
                 "Data/Units/Human/Ger/Kursk1943_infantry/parts.ini",
                 "Data/Units/Human/Ger/Norm_infantry/parts.ini"
@@ -1778,7 +1852,7 @@ public static class DcSelfTest
                 File.Copy(src, dst, true);
             }
 
-            // 1. UnitCatalog finds ALL 15 bundled squads + localized names on vanilla game root with zero external mods
+            // 1. UnitCatalog finds ALL 20 bundled squads + localized names on vanilla game root with zero external mods
             UnitCatalog cat = UnitCatalog.Load(fakeGame, string.Empty);
             string[] expectedSquads = new[]
             {
@@ -1788,6 +1862,11 @@ public static class DcSelfTest
                 "detachment/rus/rus_detachment_1943_05_01",
                 "detachment/rus/rus_detachment_atr_1941_12",
                 "detachment/rus/rus_detachment_smg_1942_02",
+                "detachment/rus/rus_detachment_recon_1941_04",
+                "detachment/rus/rus_detachment_recon_1942_12",
+                "detachment/rus/rus_detachment_guards_tankrider_1943",
+                "detachment/rus/rus_detachment_guards_rifle_1942",
+                "detachment/rus/rus_detachment_guards_rifle_1945",
                 "detachment/ger/ger_detachment_1941_02_01",
                 "detachment/ger/ger_detachment_1941_02_02",
                 "detachment/ger/ger_detachment_1943_05_01",
@@ -1806,11 +1885,27 @@ public static class DcSelfTest
             }
             UnitCatalogEntry atr = cat.Find("detachment/rus/rus_detachment_atr_1941_12");
             UnitCatalogEntry smg = cat.Find("detachment/rus/rus_detachment_smg_1942_02");
-            Assert(foundCount == 15 && atr != null && atr.CrewSlots.Count == 7 && smg != null && smg.CrewSlots.Count == 10,
-                string.Format("UnitCatalog loads all 15/15 bundled squads on clean vanilla install (found={0}, atr={1}m, smg={2}m)",
-                    foundCount, atr != null ? atr.CrewSlots.Count : 0, smg != null ? smg.CrewSlots.Count : 0));
+            UnitCatalogEntry recon41 = cat.Find("detachment/rus/rus_detachment_recon_1941_04");
+            UnitCatalogEntry recon42 = cat.Find("detachment/rus/rus_detachment_recon_1942_12");
+            UnitCatalogEntry g42 = cat.Find("detachment/rus/rus_detachment_guards_rifle_1942");
+            UnitCatalogEntry g45 = cat.Find("detachment/rus/rus_detachment_guards_rifle_1945");
+            Assert(foundCount == expectedSquads.Length &&
+                   atr != null && atr.CrewSlots.Count == 7 &&
+                   smg != null && smg.CrewSlots.Count == 10 &&
+                   recon41 != null && recon41.CrewSlots.Count == 12 &&
+                   recon42 != null && recon42.CrewSlots.Count == 9 &&
+                   g42 != null && g42.CrewSlots.Count == 9 &&
+                   g45 != null && g45.CrewSlots.Count == 6,
+                string.Format("UnitCatalog loads all {0}/{1} bundled squads on clean vanilla install (atr={2}m, smg={3}m, recon41={4}m, recon42={5}m, g42={6}m, g45={7}m)",
+                    foundCount, expectedSquads.Length,
+                    atr != null ? atr.CrewSlots.Count : 0,
+                    smg != null ? smg.CrewSlots.Count : 0,
+                    recon41 != null ? recon41.CrewSlots.Count : 0,
+                    recon42 != null ? recon42.CrewSlots.Count : 0,
+                    g42 != null ? g42.CrewSlots.Count : 0,
+                    g45 != null ? g45.CrewSlots.Count : 0));
 
-            // 2. MissionAssembler deploys all 15 detachments, merges all 5 Human parts.ini preserving CP1251 prefixes,
+            // 2. MissionAssembler deploys all 20 detachments, merges all 6 Human parts.ini preserving CP1251 prefixes,
             //    merges Local\{zh,en}\units.utf8 preserving vanilla entries, and copies G41(W) & Rus_Solder_43_Winter fixes
             string dataDir = Path.Combine(dcRoot, "Data");
             FactionConfig rusF = FactionData.LoadFaction(dataDir, "RUS");
@@ -1821,6 +1916,10 @@ public static class DcSelfTest
             CampaignState st = new CampaignState { CurrentDay = 1, CurrentMode = "ATTACK", PlayerFactionId = "RUS", EnemyFactionId = "GER", CurrentMapId = "Kursk_Map_07" };
             st.Roster.Add(new RosterUnit { Id = "DC_U0001", FullName = "detachment/rus/rus_detachment_atr_1941_12", Classification = "Detachment", Country = "rus", Deployed = true, Status = "Active", CurrentCrew = 7, MaxCrew = 7 });
             st.Roster.Add(new RosterUnit { Id = "DC_U0002", FullName = "detachment/rus/rus_detachment_smg_1942_02", Classification = "Detachment", Country = "rus", Deployed = true, Status = "Active", CurrentCrew = 10, MaxCrew = 10 });
+            st.Roster.Add(new RosterUnit { Id = "DC_U0003", FullName = "detachment/rus/rus_detachment_recon_1941_04", Classification = "Detachment", Country = "rus", Deployed = true, Status = "Active", CurrentCrew = 12, MaxCrew = 12 });
+            st.Roster.Add(new RosterUnit { Id = "DC_U0004", FullName = "detachment/rus/rus_detachment_recon_1942_12", Classification = "Detachment", Country = "rus", Deployed = true, Status = "Active", CurrentCrew = 9, MaxCrew = 9 });
+            st.Roster.Add(new RosterUnit { Id = "DC_U0005", FullName = "detachment/rus/rus_detachment_guards_rifle_1942", Classification = "Detachment", Country = "rus", Deployed = true, Status = "Active", CurrentCrew = 9, MaxCrew = 9 });
+            st.Roster.Add(new RosterUnit { Id = "DC_U0006", FullName = "detachment/rus/rus_detachment_guards_rifle_1945", Classification = "Detachment", Country = "rus", Deployed = true, Status = "Active", CurrentCrew = 6, MaxCrew = 6 });
             AiForcePlan plan = new AiForcePlan { DoctrineName = "Balanced" };
             plan.Units.Add(new AiUnitSpec { FullName = "detachment/ger/ger_detachment_1943_05_01", Classification = "Detachment", CrewLevel = "regular", Cost = 33 });
             MapEntryDef mapDef = new MapEntryDef { Id = "Kursk_Map_07", NameZh = "韦尔霍佩尼耶南", GeneratorFolder = "Kursk_Map_07", MapName = "kursk_map_07" };
@@ -1835,6 +1934,8 @@ public static class DcSelfTest
                 for (int i = 0; i < vb.Length; i++) { if (vb[i] != mb[i]) { allPrefixesOk = false; break; } }
             }
             string rusInfMerged = File.ReadAllText(Path.Combine(res.ModRoot, @"Data\Units\Human\Rus\Infantry\parts.ini"), Encoding.GetEncoding(1251));
+            string rusSniperMerged = File.ReadAllText(Path.Combine(res.ModRoot, @"Data\Units\Human\Rus\Kursk1943_Sniper\parts.ini"), Encoding.GetEncoding(1251));
+            string gvardiyaDeployed = File.ReadAllText(Path.Combine(res.ModRoot, @"Data\Units\Human\Rus\Gvardiya\parts.ini"), Encoding.ASCII);
             string zhMerged = File.ReadAllText(Path.Combine(res.ModRoot, @"Local\zh\units.utf8"), Encoding.UTF8);
             string enMerged = File.ReadAllText(Path.Combine(res.ModRoot, @"Local\en\units.utf8"), Encoding.UTF8);
             bool g41Deployed = File.Exists(Path.Combine(res.ModRoot, @"Data\Items\Weapons\Ger\7_92mm_Walter_G41W\unit.ini"));
@@ -1843,11 +1944,23 @@ public static class DcSelfTest
             Assert(allPrefixesOk &&
                    rusInfMerged.Contains("[BackPackSet_R4112ATR_PTRS_Gunner]") &&
                    rusInfMerged.Contains("[BackPackSet_R4202SMG_DP27_TT]") &&
+                   rusSniperMerged.Contains("[BackPackSet_R4104REC_Cmd_PPD]") &&
+                   rusSniperMerged.Contains("[BackPackSet_R4212REC_Cmd_PPSh]") &&
+                   gvardiyaDeployed.Contains("[BackPackSet_G4212GR_Cmd_PPSh]") &&
+                   gvardiyaDeployed.Contains("[BackPackSet_G4501GR_Cmd_PPS]") &&
                    zhMerged.Contains("Detachment.Rus.rus_detachment_atr_1941_12") &&
+                   zhMerged.Contains("Detachment.Rus.rus_detachment_recon_1941_04") &&
+                   zhMerged.Contains("Detachment.Rus.rus_detachment_recon_1942_12") &&
+                   zhMerged.Contains("Detachment.Rus.rus_detachment_guards_rifle_1942") &&
+                   zhMerged.Contains("Detachment.Rus.rus_detachment_guards_rifle_1945") &&
                    zhMerged.Contains("Tanks.Rus.T_34_85") &&
                    enMerged.Contains("Detachment.Rus.rus_detachment_smg_1942_02") &&
+                   enMerged.Contains("Detachment.Rus.rus_detachment_recon_1941_04") &&
+                   enMerged.Contains("Detachment.Rus.rus_detachment_recon_1942_12") &&
+                   enMerged.Contains("Detachment.Rus.rus_detachment_guards_rifle_1942") &&
+                   enMerged.Contains("Detachment.Rus.rus_detachment_guards_rifle_1945") &&
                    g41Deployed && winIconDeployed,
-                "MissionAssembler deploys all bundled squads, merges 5 CP1251 Human parts.ini + Local units.utf8, and includes G41(W)/winter fixes");
+                "MissionAssembler deploys all bundled squads, merges 6 CP1251 Human parts.ini + Local units.utf8, and includes G41(W)/winter fixes");
         }
         finally
         {
@@ -1855,6 +1968,968 @@ public static class DcSelfTest
             {
                 try { Directory.Delete(testBaseModAssets, true); } catch { }
             }
+        }
+    }
+
+    private static void TestWinterMap03SwapFix(string gameRoot, string tmpWork, CampaignEngine engine)
+    {
+        // 1. Verify DetectSwappedAttackDefendTemplates triggers ONLY on WinterMap_03 across all 45 European maps
+        string dataDir = @"D:\AGY_WORKPLACE\ToW_Work\ToW_DynamicCampaign\Data";
+        TheaterConfig allEu = FactionData.LoadTheater(dataDir, "all_europe");
+        List<string> detected = new List<string>();
+        foreach (MapEntryDef m in allEu.Maps)
+        {
+            string genDir = Path.Combine(Path.Combine(gameRoot, "Generator"), m.GeneratorFolder);
+            string atkP = Path.Combine(genDir, "attack_large.xml");
+            string defP = Path.Combine(genDir, "defend_large.xml");
+            if (!File.Exists(atkP) || !File.Exists(defP)) continue;
+            XmlDocument atkDoc = new XmlDocument(); atkDoc.XmlResolver = null; atkDoc.Load(atkP);
+            XmlDocument defDoc = new XmlDocument(); defDoc.XmlResolver = null; defDoc.Load(defP);
+            List<MapCoverPoint> cov = MapCoverCatalog.Load(gameRoot, m.MapName);
+            if (MissionAssembler.DetectSwappedAttackDefendTemplates(atkDoc, defDoc, cov))
+                detected.Add(m.GeneratorFolder);
+        }
+        Assert(detected.Count == 1 && detected[0] == "WinterMap_03",
+            "DetectSwappedAttackDefendTemplates hits ONLY WinterMap_03 across all " + allEu.Maps.Count + " maps (found: " + string.Join(",", detected.ToArray()) + ")");
+
+        // 2. Verify WinterMap_03 ATTACK & DEFENSE generated missions place sides & RectDefend accurately
+        string fakeRoot = Path.Combine(tmpWork, "fake_wm03");
+        string wmGen = Path.Combine(Path.Combine(fakeRoot, "Generator"), "WinterMap_03");
+        string fakeCampGen = Path.Combine(Path.Combine(fakeRoot, "Generator"), "CAMPAIGNS");
+        Directory.CreateDirectory(wmGen);
+        Directory.CreateDirectory(fakeCampGen);
+        CopyDir(Path.Combine(Path.Combine(gameRoot, "Generator"), "WinterMap_03"), wmGen);
+        File.Copy(Path.Combine(Path.Combine(Path.Combine(gameRoot, "Generator"), "CAMPAIGNS"), "trigger_attack.ini"), Path.Combine(fakeCampGen, "trigger_attack.ini"));
+        File.Copy(Path.Combine(Path.Combine(Path.Combine(gameRoot, "Generator"), "CAMPAIGNS"), "trigger_defend.ini"), Path.Combine(fakeCampGen, "trigger_defend.ini"));
+        string dstMaps = Path.Combine(Path.Combine(fakeRoot, "Maps"), "WinterMap_03");
+        Directory.CreateDirectory(dstMaps);
+        File.Copy(Path.Combine(Path.Combine(Path.Combine(gameRoot, "Maps"), "WinterMap_03"), "actors.static"), Path.Combine(dstMaps, "actors.static"), true);
+
+        MapEntryDef wm03 = new MapEntryDef { Id = "WinterMap_03", NameZh = "针叶林线", GeneratorFolder = "WinterMap_03", MapName = "WinterMap_03" };
+        MissionAssembler asm = new MissionAssembler(fakeRoot, Path.Combine(tmpWork, "wm03_bk"));
+        CampaignState st = new CampaignState { CurrentDay = 39, CurrentMode = "ATTACK", PlayerFactionId = "RUS", EnemyFactionId = "GER", CurrentMapId = "WinterMap_03" };
+        for (int i = 0; i < 14; i++)
+            st.Roster.Add(new RosterUnit { Id = "DC_U" + (i + 1).ToString("0000"), FullName = i < 6 ? "tanks/rus/t_34_85" : "detachment/rus/infantry_detachment", Classification = i < 6 ? "Tanks" : "Detachment", Country = "rus", Deployed = true, Status = "Active", CurrentCrew = i < 6 ? 5 : 9, MaxCrew = i < 6 ? 5 : 9 });
+        AiForcePlan enemy = engine.BuildEnemyForce(st);
+
+        // ATTACK check
+        MissionBuildResult rAtk = asm.BuildMission(st, engine, wm03, enemy, false);
+        XmlDocument xAtk = new XmlDocument(); xAtk.Load(rAtk.MissionXmlPath);
+        float minPlayerAtkX = float.MaxValue, maxEnemyAtkX = float.MinValue;
+        int pAtkCnt = 0, eAtkCnt = 0;
+        foreach (XmlNode pn in xAtk.SelectNodes("/mission/army[ArmyId='1']/groups/group/unit/Point"))
+        {
+            float px; if (float.TryParse(pn.InnerText.Split(' ')[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out px)) { pAtkCnt++; if (px < minPlayerAtkX) minPlayerAtkX = px; }
+        }
+        foreach (XmlNode pn in xAtk.SelectNodes("/mission/army[ArmyId='2']/groups/group/unit/Point"))
+        {
+            float px; if (float.TryParse(pn.InnerText.Split(' ')[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out px)) { eAtkCnt++; if (px > maxEnemyAtkX) maxEnemyAtkX = px; }
+        }
+        RectBounds atkObj = SpawnLayoutSolver.ExtractRect(xAtk, "RectDefend");
+        RectBounds atkRec = SpawnLayoutSolver.ExtractRect(xAtk, "Rect_1");
+        XmlElement pmAtk = xAtk.SelectSingleNode("/mission/points/point[@name='PointMission']") as XmlElement;
+        float pmAtkX = pmAtk != null ? float.Parse(pmAtk.GetAttribute("x"), System.Globalization.CultureInfo.InvariantCulture) : -1f;
+        float pmAtkY = pmAtk != null ? float.Parse(pmAtk.GetAttribute("y"), System.Globalization.CultureInfo.InvariantCulture) : -1f;
+        float atkObjCx = atkObj != null ? (atkObj.X + atkObj.W * 0.5f) : -1f;
+        float atkObjCy = atkObj != null ? (atkObj.Y + atkObj.H * 0.5f) : -1f;
+        Assert(pAtkCnt > 0 && eAtkCnt > 0 && minPlayerAtkX >= 1500f && maxEnemyAtkX <= 1150f &&
+               atkObj != null && atkObjCx >= 700f && atkObjCx <= 1050f && atkObjCy >= 550f && atkObjCy <= 850f &&
+               atkRec != null && pmAtkX >= 700f && pmAtkX <= 1050f && pmAtkY >= 550f && pmAtkY <= 850f,
+            string.Format("WinterMap_03 ATTACK swapped correctly (p={0} minX={1:0}, e={2} maxX={3:0}, RectDefendCenter=({4:0},{5:0}))",
+                pAtkCnt, minPlayerAtkX, eAtkCnt, maxEnemyAtkX, atkObjCx, atkObjCy));
+
+        // DEFENSE check
+        st.CurrentMode = "DEFENSE";
+        MissionBuildResult rDef = asm.BuildMission(st, engine, wm03, enemy, false);
+        XmlDocument xDef = new XmlDocument(); xDef.Load(rDef.MissionXmlPath);
+        float maxPlayerDefX = float.MinValue, minEnemyDefX = float.MaxValue;
+        int pDefCnt = 0, eDefCnt = 0;
+        foreach (XmlNode pn in xDef.SelectNodes("/mission/army[ArmyId='1']/groups/group/unit/Point"))
+        {
+            float px; if (float.TryParse(pn.InnerText.Split(' ')[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out px)) { pDefCnt++; if (px > maxPlayerDefX) maxPlayerDefX = px; }
+        }
+        foreach (XmlNode pn in xDef.SelectNodes("/mission/army[ArmyId='2']/groups/group/unit/Point"))
+        {
+            float px; if (float.TryParse(pn.InnerText.Split(' ')[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out px)) { eDefCnt++; if (px < minEnemyDefX) minEnemyDefX = px; }
+        }
+        RectBounds defObj = SpawnLayoutSolver.ExtractRect(xDef, "RectDefend");
+        float defObjCx = defObj != null ? (defObj.X + defObj.W * 0.5f) : -1f;
+        float defObjCy = defObj != null ? (defObj.Y + defObj.H * 0.5f) : -1f;
+        Assert(pDefCnt > 0 && eDefCnt > 0 && maxPlayerDefX <= 1150f && minEnemyDefX >= 1500f &&
+               defObj != null && defObjCx >= 700f && defObjCx <= 1050f && defObjCy >= 550f && defObjCy <= 850f,
+            string.Format("WinterMap_03 DEFENSE swapped correctly (p={0} maxX={1:0}, e={2} minX={3:0}, RectDefendCenter=({4:0},{5:0}))",
+                pDefCnt, maxPlayerDefX, eDefCnt, minEnemyDefX, defObjCx, defObjCy));
+    }
+
+    private static void TestCrewCombatBreakdown()
+    {
+        string prevLang = Loc.CurrentLanguage;
+        string appRoot = Loc.ResolveDefaultAppRoot();
+        try
+        {
+            Loc.Load(appRoot, "zh");
+            Assert(Loc.T("ui.crew_roster.col_kills") == "总消灭" &&
+                   Loc.T("ui.fallen.col_kills") == "总消灭" &&
+                   Loc.T("ui.crew_transfer.col_kills") == "总消灭",
+                "Crew kills column headers localized to 总消灭");
+
+            CrewMemberState m1 = new CrewMemberState { HumanKills = 8, Kills = 8 };
+            CrewMemberState m2 = new CrewMemberState { HumanKills = 17, SpgKills = 1, VehicleKills = 1, Kills = 18 };
+            CrewMemberState m3 = new CrewMemberState { HumanKills = 3, EmplacedKills = 1, Captures = 1, Kills = 4 };
+            CrewMemberState mAll = new CrewMemberState
+            {
+                HumanKills = 5, LightVehicleKills = 2, TankKills = 3, SpgKills = 1,
+                VehicleKills = 6, EmplacedKills = 4, Captures = 2, Kills = 15
+            };
+            CrewMemberState mZero = new CrewMemberState();
+            CrewMemberState mLegacy = new CrewMemberState { HumanKills = 7, VehicleKills = 1, Kills = 8 };
+            CrewMemberState mMixed = new CrewMemberState { HumanKills = 7, VehicleKills = 2, TankKills = 1, Kills = 9 };
+
+            Assert(UiTheme.FormatCrewCombatBreakdown(m1) == "击毙：8", "Breakdown example 1: 击毙：8");
+            Assert(UiTheme.FormatCrewCombatBreakdown(m2) == "击毙：17 | 自走炮：1", "Breakdown example 2: 击毙：17 | 自走炮：1");
+            Assert(UiTheme.FormatCrewCombatBreakdown(m3) == "击毙：3 | 架设武器：1 | 缴获：1", "Breakdown example 3: 击毙：3 | 架设武器：1 | 缴获：1");
+            Assert(UiTheme.FormatCrewCombatBreakdown(mAll) == "击毙：5 | 各类车辆：2 | 坦克：3 | 自走炮：1 | 架设武器：4 | 缴获：2",
+                "Breakdown all 6 categories in exact order");
+            Assert(UiTheme.FormatCrewCombatBreakdown(mZero) == string.Empty, "Breakdown zero stats returns empty string");
+            Assert(UiTheme.FormatCrewCombatBreakdown(mLegacy) == "击毙：7 | 各类车辆：1",
+                "Breakdown legacy VehicleKills=1 maps to 各类车辆：1");
+            Assert(UiTheme.FormatCrewCombatBreakdown(mMixed) == "击毙：7 | 各类车辆：1 | 坦克：1",
+                "Breakdown mixed legacy + new tank kills");
+
+            CrewMemberState cloned = mAll.Clone();
+            Assert(cloned.LightVehicleKills == 2 && cloned.TankKills == 3 && cloned.SpgKills == 1 && cloned.Captures == 2,
+                "CrewMemberState.Clone preserves LightVehicleKills/TankKills/SpgKills/Captures");
+
+            Loc.Load(appRoot, "en");
+            CrewMemberState mEn = new CrewMemberState { HumanKills = 17, SpgKills = 1, VehicleKills = 1, Captures = 2, Kills = 18 };
+            Assert(UiTheme.FormatCrewCombatBreakdown(mEn) == "Infantry: 17 | SPGs: 1 | Captured: 2",
+                "Breakdown EN locale: Infantry: 17 | SPGs: 1 | Captured: 2");
+        }
+        finally
+        {
+            Loc.Load(appRoot, string.IsNullOrEmpty(prevLang) ? "zh" : prevLang);
+        }
+    }
+
+    private static void TestAviationSupportTimeoutAndLoadouts(
+        string gameRoot, string tmpWork, UnitCatalog catalog, SupportPresetCatalog supCat)
+    {
+        // 1. IsAviationSupportPreset classification
+        string[] airPresets = new[]
+        {
+            "BattlePlane_Rus_Il_2_1941_late_8xRS_132_40xAO_10_2units",
+            "BattlePlane_Rus_Il_2_1943_6xFAB_100_2units",
+            "BattlePlane_Rus_Il_2_1943_4xRS_132_160xAO_2_5_2units",
+            "BattlePlane_Rus_Il_2_1943_4xRS_132_192xPTAB_2_5_2units",
+            "BattlePlane_Rus_Il_2_NS_37_4xFAB_50_2units",
+            "Bomber_Rus_Pe_2_10xFAB_100_4units",
+            "DiveBomber_Rus_Pe_2_4xFAB_250_4units",
+            "BattlePlane_Ger_Hs_129B_2_BK_37_3units"
+        };
+        bool clsOk = true;
+        foreach (string ap in airPresets)
+            if (!CampaignEngine.IsAviationSupportPreset(ap, supCat)) { clsOk = false; Console.WriteLine("  [AIR MISS] " + ap); }
+        if (CampaignEngine.IsAviationSupportPreset("Art_82mm_mod_1941_HE", supCat)) clsOk = false;
+        if (CampaignEngine.IsAviationSupportPreset("Art_Support_Rus_122mm_M_30_HE_8units_5calls", supCat)) clsOk = false;
+        if (CampaignEngine.IsAviationSupportPreset("Recon_Rus_U_2VS_1unit_5calls", supCat)) clsOk = false;
+        Assert(clsOk, "IsAviationSupportPreset detects all IL-2/Pe-2/Hs129 air presets and excludes arty/mortar/recon");
+
+        // 2. Real on-disk rus.json has all 7 air support nodes, 0 validation errors, 0 (Tier,Row) overlaps
+        string realDataRoot = Path.Combine(Loc.ResolveDefaultAppRoot(), "Data");
+        FactionConfig realRus = FactionData.LoadFaction(realDataRoot, "RUS");
+        FactionConfig realGer = FactionData.LoadFaction(realDataRoot, "GER");
+        TheaterConfig east = FactionData.LoadTheater(realDataRoot, "eastern_front");
+        List<string> rErrs = FactionData.ValidateFaction(realRus, catalog, supCat);
+        if (rErrs.Count > 0) foreach (string e in rErrs) Console.WriteLine("  [RUS AIR ERR] " + e);
+        Assert(rErrs.Count == 0, "Real on-disk rus.json validates 0 errors with consolidated IL-2 & Pe-2 nodes");
+
+        TechNodeDef il2Node = realRus.TechTree.Find(n => n.Id == "rus_sup_il2");
+        TechNodeDef pe2Node = realRus.TechTree.Find(n => n.Id == "rus_sup_pe2");
+        HashSet<string> coords = new HashSet<string>();
+        bool overlap = false;
+        foreach (TechNodeDef n in realRus.TechTree)
+        {
+            string ck = n.Tier + ":" + n.Row;
+            if (!coords.Add(ck)) { overlap = true; Console.WriteLine("  [COORD OVERLAP] " + n.Id + " @ " + ck); }
+        }
+        Assert(il2Node != null && il2Node.GetEffectiveSupports().Count == 4 &&
+               pe2Node != null && pe2Node.GetEffectiveSupports().Count == 2 && !overlap,
+            "rus.json consolidates IL-2 (4 presets) & Pe-2 (2 presets) into 2 nodes with zero (Tier,Row) overlaps");
+
+        // 3. UnlockTech creates 4 IL-2 slots + 2 Pe-2 slots, all Timeout=180s; mortar keeps 60s
+        CampaignEngine eng = new CampaignEngine(catalog, realRus, realGer, east);
+        CampaignState st = CampaignEngine.CreateNewCampaign("air_test", "eastern_front", "RUS", "GER", "Normal", "", catalog, realRus, east, gameRoot);
+        st.Rp = 200;
+        string msg;
+        Assert(eng.UnlockTech(st, "rus_sup_82m", out msg) &&
+               eng.UnlockTech(st, "rus_sup_120m", out msg) &&
+               eng.UnlockTech(st, "rus_sup_122h", out msg) &&
+               eng.UnlockTech(st, "rus_sup_il2", out msg) &&
+               eng.UnlockTech(st, "rus_sup_pe2", out msg),
+            "Unlocked consolidated IL-2 & Pe-2 support nodes");
+
+        int il2Slots = 0, pe2Slots = 0;
+        bool airTimeoutsOk = true;
+        foreach (SupportSlot s in st.Supports)
+        {
+            if (s.TechId == "rus_sup_il2") { il2Slots++; if (Math.Abs(s.Timeout - 180f) > 0.01f || s.Charges != 1) airTimeoutsOk = false; }
+            if (s.TechId == "rus_sup_pe2") { pe2Slots++; if (Math.Abs(s.Timeout - 180f) > 0.01f || s.Charges != 1) airTimeoutsOk = false; }
+        }
+        SupportSlot sMortar = st.Supports.Find(x => x.TechId == "rus_sup_82m");
+        Assert(il2Slots == 4 && pe2Slots == 2 && airTimeoutsOk &&
+               sMortar != null && Math.Abs(sMortar.Timeout - 60f) < 0.01f,
+            "UnlockTech spawns 4 IL-2 + 2 Pe-2 slots (Timeout=180s, Charges=1) and mortar (60s)");
+
+        // 3b. SyncUnlockedSupportSlots migrates legacy Day 40 save having old 1941 IL-2 slot with 2 paid charges
+        CampaignState legSt = CampaignEngine.CreateNewCampaign("air_leg", "eastern_front", "RUS", "GER", "Normal", "", catalog, realRus, east, gameRoot);
+        legSt.UnlockedTechIds.Add("rus_sup_il2");
+        legSt.Supports.Add(new SupportSlot { TechId = "rus_sup_il2", Preset = "BattlePlane_Rus_Il_2_1941_late_8xRS_132_40xAO_10_2units", Charges = 2, MaxCharges = 3, Timeout = 60f });
+        bool migrated = eng.SyncUnlockedSupportSlots(legSt);
+        int legIl2Cnt = 0, legChargesSum = 0;
+        bool legHasOld = false;
+        foreach (SupportSlot s in legSt.Supports)
+        {
+            if (s.TechId == "rus_sup_il2") { legIl2Cnt++; legChargesSum += s.Charges; }
+            if (s.Preset == "BattlePlane_Rus_Il_2_1941_late_8xRS_132_40xAO_10_2units") legHasOld = true;
+        }
+        Assert(migrated && !legHasOld && legIl2Cnt == 4 && legChargesSum == 2,
+            "SyncUnlockedSupportSlots migrates legacy 1941 IL-2 slot -> 4 new slots preserving charges (sum=2)");
+
+        // 3c. Synthetic multi-unit TechNodeDef unlocks & buys 2 distinct units independently
+        TechNodeDef multiUnitNode = new TechNodeDef
+        {
+            Id = "test_multi_t34_pair",
+            NameZh = "T-34 套装测试",
+            Tier = 9,
+            Row = 9,
+            NodeKind = "Unit",
+            UnitFullName = "tanks/rus/t_34_mod_1941",
+            RpCost = 1,
+            MpCost = 280
+        };
+        multiUnitNode.UnlockedUnits.Add(new TechUnitUnlockDef { UnitFullName = "tanks/rus/t_34_mod_1941", NameZh = "T-34 1941", MpCost = 280, Tags = new List<string> { "Medium_Tank" } });
+        multiUnitNode.UnlockedUnits.Add(new TechUnitUnlockDef { UnitFullName = "detachment/rus/sniper_detachment", NameZh = "狙击组", MpCost = 7, Tags = new List<string> { "Infantry" } });
+        FactionConfig mFac = new FactionConfig { Id = "TM", CountryCode = "rus", HumanUnitTank = "human/rus/tankman", HumanUnitInf = "human/rus/infantry", DefaultRankCmd = "leitenant", DefaultRankCrew = "ryadovoy" };
+        mFac.TechTree.Add(multiUnitNode);
+        List<string> mErrs = FactionData.ValidateFaction(mFac, catalog, supCat);
+        CampaignEngine mEng = new CampaignEngine(catalog, mFac, realGer, east);
+        CampaignState mSt = new CampaignState { PlayerFactionId = "TM", EnemyFactionId = "GER", Rp = 10, Mp = 500, Ap = 100 };
+        mSt.UnlockedTechIds.Add(multiUnitNode.Id);
+        List<TechUnitUnlockDef> effUnits = multiUnitNode.GetEffectiveUnits();
+        string bm1, bm2;
+        bool b1 = mEng.BuyUnit(mSt, multiUnitNode, effUnits[0], out bm1);
+        bool b2 = mEng.BuyUnit(mSt, multiUnitNode, effUnits[1], out bm2);
+        Assert(mErrs.Count == 0 && b1 && b2 && mSt.Roster.Count == 2 &&
+               mSt.Roster[0].DisplayName == "T-34 1941" && mSt.Roster[0].BaseCost == 280 &&
+               mSt.Roster[1].DisplayName == "狙击组" && mSt.Roster[1].BaseCost == 7 &&
+               mEng.ResolveUnitTag("tanks/rus/t_34_mod_1941", 280) == "Medium_Tank" &&
+               mEng.ResolveUnitTag("detachment/rus/sniper_detachment", 7) == "Infantry",
+            "Multi-unit TechNodeDef validates, buys each sub-unit w/ own price/name, and resolves distinct tags");
+
+        // 4. MissionAssembler upgrades legacy Timeout=60 air slots to 180s in emitted mission.xml
+        SupportSlot sLegacyIl2 = st.Supports.Find(x => x.Preset == "BattlePlane_Rus_Il_2_1943_6xFAB_100_2units");
+        SupportSlot sLegacyPe2 = st.Supports.Find(x => x.Preset == "Bomber_Rus_Pe_2_10xFAB_100_4units");
+        if (sLegacyIl2 != null) sLegacyIl2.Timeout = 60f;
+        if (sLegacyPe2 != null) sLegacyPe2.Timeout = 60f;
+        string fakeRoot = Path.Combine(tmpWork, "air_sup_fake_root");
+        Directory.CreateDirectory(Path.Combine(fakeRoot, "Generator"));
+        CopyDirRecursive(Path.Combine(gameRoot, Path.Combine("Generator", "Kursk_Map_01_rus")), Path.Combine(fakeRoot, Path.Combine("Generator", "Kursk_Map_01_rus")));
+        CopyDir(Path.Combine(gameRoot, Path.Combine("Generator", "CAMPAIGNS")), Path.Combine(fakeRoot, Path.Combine("Generator", "CAMPAIGNS")));
+        MapEntryDef kMap = east.Maps.Find(m => m.Id == "Kursk_Map_01_rus") ?? east.Maps[0];
+        st.CurrentDay = 1; st.CurrentMode = "ATTACK"; st.CurrentMapId = kMap.Id;
+        MissionAssembler asm = new MissionAssembler(fakeRoot, Path.Combine(tmpWork, "air_sup_bk"));
+        MissionBuildResult r = asm.BuildMission(st, eng, kMap, eng.BuildEnemyForce(st), false);
+        XmlDocument mDoc = new XmlDocument(); mDoc.Load(r.MissionXmlPath);
+        string tIl2 = "", tPe2 = "", tMortar = "", tRecon = "";
+        foreach (XmlElement el in mDoc.SelectNodes("/mission/support"))
+        {
+            string pr = el["Preset"] != null ? el["Preset"].InnerText.Trim() : "";
+            string to = el["Timeout"] != null ? el["Timeout"].InnerText.Trim() : "";
+            if (pr == "BattlePlane_Rus_Il_2_1943_6xFAB_100_2units") tIl2 = to;
+            else if (pr == "Bomber_Rus_Pe_2_10xFAB_100_4units") tPe2 = to;
+            else if (pr == "Art_82mm_mod_1941_HE") tMortar = to;
+            else if (pr.StartsWith("Recon_")) tRecon = to;
+        }
+        Assert(tIl2 == "180" && tPe2 == "180" && tMortar == "60" && tRecon == "1",
+            string.Format("Mission.xml Timeout emitted accurately (IL2={0}, Pe2={1}, Mortar={2}, Recon={3})", tIl2, tPe2, tMortar, tRecon));
+    }
+
+    private static void TestBundledSovietAwards(string gameRoot, string tmpWork)
+    {
+        string bundled = ModAssetResolver.ResolveBundledAssetsRoot();
+        Assert(!string.IsNullOrEmpty(bundled), "Bundled ModAssets root located for Soviet awards test");
+        if (string.IsNullOrEmpty(bundled)) return;
+
+        string awardsDir = Path.Combine(bundled, Path.Combine("Data", Path.Combine("GUI", Path.Combine("Ingame", Path.Combine("Icons", "Awards")))));
+        bool tgaOk = true;
+        for (int i = 7; i <= 11; i++)
+        {
+            string tgaPath = Path.Combine(awardsDir, "RUS_" + i + ".tga");
+            string matPath = Path.Combine(awardsDir, "RUS_" + i + ".mat");
+            if (!File.Exists(tgaPath) || !File.Exists(matPath)) { tgaOk = false; Console.WriteLine("  [AWARD MISS] RUS_" + i); continue; }
+            byte[] tb = File.ReadAllBytes(tgaPath);
+            int w = tb.Length >= 18 ? (tb[12] | (tb[13] << 8)) : 0;
+            int h = tb.Length >= 18 ? (tb[14] | (tb[15] << 8)) : 0;
+            if (tb.Length != 8118 || tb[2] != 2 || w != 45 || h != 45 || tb[16] != 32 || tb[17] != 0x28)
+            {
+                tgaOk = false;
+                Console.WriteLine(string.Format("  [AWARD TGA BAD] RUS_{0}: len={1} type={2} {3}x{4} bpp={5} desc=0x{6:X2}", i, tb.Length, tb[2], w, h, tb[16], tb[17]));
+            }
+            string matTxt = File.ReadAllText(matPath, Encoding.ASCII);
+            if (!matTxt.Contains("RUS_" + i + ".tga")) { tgaOk = false; Console.WriteLine("  [AWARD MAT BAD] RUS_" + i); }
+        }
+        Assert(tgaOk, "RUS_7..11.tga (8118B 45x45 32-bit BGRA desc=0x28) & matching .mat verified");
+
+        string barTga = Path.Combine(awardsDir, "AwardsBar10.tga");
+        string barMat = Path.Combine(awardsDir, "AwardsBar10.mat");
+        bool barOk = false;
+        if (File.Exists(barTga) && File.Exists(barMat))
+        {
+            byte[] bb = File.ReadAllBytes(barTga);
+            int bw = bb.Length >= 18 ? (bb[12] | (bb[13] << 8)) : 0;
+            int bh = bb.Length >= 18 ? (bb[14] | (bb[15] << 8)) : 0;
+            barOk = bb.Length == (18 + 780 * 78 * 4) && bb[2] == 2 && bw == 780 && bh == 78 && bb[16] == 32 && bb[17] == 0x28
+                    && File.ReadAllText(barMat, Encoding.ASCII).Contains("AwardsBar10.tga");
+        }
+        Assert(barOk, "AwardsBar10.tga (780x78 32-bit BGRA) & AwardsBar10.mat verified");
+
+        string skinDir = Path.Combine(bundled, Path.Combine("Data", Path.Combine("GUI", Path.Combine("Skins", "ordinary"))));
+        XmlDocument awXml = new XmlDocument(); awXml.Load(Path.Combine(skinDir, "AwardsWindowEx.xml"));
+        XmlDocument skXml = new XmlDocument(); skXml.Load(Path.Combine(skinDir, "SkillsEx.xml"));
+        XmlElement maxAw = awXml.SelectSingleNode("//item[@name='AwardsWindowEx.MaxAwards']") as XmlElement;
+        XmlElement rectBig = awXml.SelectSingleNode("//item[@name='AwardsWindowEx.AwardRectBig']") as XmlElement;
+        XmlElement rectSmall = awXml.SelectSingleNode("//item[@name='AwardsWindowEx.AwardRectSmall']") as XmlElement;
+        XmlElement btnWin = awXml.SelectSingleNode("//item[@name='AwardsWindowEx.AwardButton']/winrect") as XmlElement;
+        XmlElement horOff = skXml.SelectSingleNode("//item[@name='SkillsEx.UnitData.AwardsHorOffset']") as XmlElement;
+        XmlNode barDef = skXml.SelectSingleNode("//define[@name='AwardsBar10Texture']");
+        Assert(maxAw != null && maxAw.GetAttribute("value") == "10" &&
+               rectBig != null && rectBig.GetAttribute("width") == "45" && rectBig.GetAttribute("height") == "45" &&
+               rectSmall != null && rectSmall.GetAttribute("width") == "45" && rectSmall.GetAttribute("height") == "45" &&
+               btnWin != null && btnWin.GetAttribute("width") == "37" && btnWin.GetAttribute("height") == "37" &&
+               horOff != null && horOff.GetAttribute("value") == "39" &&
+               barDef != null && barDef.InnerText.IndexOf("AwardsBar10.mat", StringComparison.OrdinalIgnoreCase) >= 0,
+            "AwardsWindowEx.xml (MaxAwards=10, UV=45x45, btn=37x37) & SkillsEx.xml (AwardsHorOffset=39, AwardsBar10Texture) valid");
+
+        string prevLang = Loc.CurrentLanguage;
+        string appRoot = Loc.ResolveDefaultAppRoot();
+        try
+        {
+            Loc.Load(appRoot, "zh");
+            CrewReferenceData crZh = CrewReferenceData.Load(gameRoot, string.Empty);
+            Assert(crZh.FormatAwardZh(22) == "战功奖章" &&
+                   crZh.FormatAwardZh(24) == "红星勋章" &&
+                   crZh.FormatAwardZh(25) == "卫国战争二级勋章" &&
+                   crZh.FormatAwardZh(27) == "红旗勋章" &&
+                   crZh.FormatAwardZh(36) == "卫国战争一级勋章" &&
+                   crZh.FormatAwardZh(37) == "三级光荣勋章" &&
+                   crZh.FormatAwardZh(38) == "二级光荣勋章" &&
+                   crZh.FormatAwardZh(39) == "一级光荣勋章" &&
+                   crZh.FormatAwardZh(40) == "金星奖章",
+                "CrewReferenceData (ZH) preserves IDs 22..27, fixes RUS_4(25), and resolves IDs 36..40");
+
+            Loc.Load(appRoot, "en");
+            CrewReferenceData crEn = CrewReferenceData.Load(gameRoot, string.Empty);
+            Assert(crEn.FormatAwardZh(25) == "ORDER OF THE PATRIOTIC WAR, 2ND CLASS" &&
+                   crEn.FormatAwardZh(36) == "ORDER OF THE PATRIOTIC WAR, 1ST CLASS" &&
+                   crEn.FormatAwardZh(37) == "ORDER OF GLORY, 3RD CLASS" &&
+                   crEn.FormatAwardZh(38) == "ORDER OF GLORY, 2ND CLASS" &&
+                   crEn.FormatAwardZh(39) == "ORDER OF GLORY, 1ST CLASS" &&
+                   crEn.FormatAwardZh(40) == "GOLD STAR MEDAL",
+                "CrewReferenceData (EN) fixes RUS_4(25) and resolves IDs 36..40");
+        }
+        finally
+        {
+            Loc.Load(appRoot, string.IsNullOrEmpty(prevLang) ? "zh" : prevLang);
+        }
+
+        // Verify MissionAssembler merges awards.ini (41 sections, IDs 0..35 preserved, RUS_7..11 at 36..40) and awards.utf8
+        string fakeGameRoot = Path.Combine(tmpWork, "awards_merge_root");
+        string dstSettings = Path.Combine(fakeGameRoot, Path.Combine("Data", "Settings"));
+        Directory.CreateDirectory(dstSettings);
+        File.Copy(Path.Combine(gameRoot, Path.Combine("Data", Path.Combine("Settings", "awards.ini"))), Path.Combine(dstSettings, "awards.ini"), true);
+        foreach (string lang in new[] { "zh", "en" })
+        {
+            string lDir = Path.Combine(fakeGameRoot, Path.Combine("Local", lang));
+            Directory.CreateDirectory(lDir);
+            File.Copy(Path.Combine(gameRoot, Path.Combine("Local", Path.Combine(lang, "awards.utf8"))), Path.Combine(lDir, "awards.utf8"), true);
+            File.Copy(Path.Combine(gameRoot, Path.Combine("Local", Path.Combine(lang, "award_desc.utf8"))), Path.Combine(lDir, "award_desc.utf8"), true);
+        }
+        MissionAssembler asm = new MissionAssembler(fakeGameRoot, Path.Combine(tmpWork, "awards_bk"));
+        string outMod = Path.Combine(fakeGameRoot, Path.Combine("mods", MissionAssembler.ModName));
+        Directory.CreateDirectory(outMod);
+        System.Reflection.MethodInfo deployMi = typeof(MissionAssembler).GetMethod("DeployBundledModAssets", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        Assert(deployMi != null, "MissionAssembler.DeployBundledModAssets accessible");
+        if (deployMi != null)
+        {
+            deployMi.Invoke(asm, new object[] { outMod, string.Empty });
+            string mergedAwards = Path.Combine(outMod, Path.Combine("Data", Path.Combine("Settings", "awards.ini")));
+            Assert(File.Exists(mergedAwards), "Merged Data/Settings/awards.ini emitted into Mod");
+            if (File.Exists(mergedAwards))
+            {
+                string txt = File.ReadAllText(mergedAwards, Encoding.GetEncoding(1251));
+                System.Text.RegularExpressions.MatchCollection mc = System.Text.RegularExpressions.Regex.Matches(txt, @"(?m)^\[([^\]]+)\]");
+                Assert(mc.Count == 41 &&
+                       mc[35].Groups[1].Value.Trim() == "PRK_4" &&
+                       mc[36].Groups[1].Value.Trim() == "RUS_7" &&
+                       mc[37].Groups[1].Value.Trim() == "RUS_8" &&
+                       mc[38].Groups[1].Value.Trim() == "RUS_9" &&
+                       mc[39].Groups[1].Value.Trim() == "RUS_10" &&
+                       mc[40].Groups[1].Value.Trim() == "RUS_11",
+                    "Merged awards.ini has 41 sections with [PRK_4]=35 and [RUS_7..11]=36..40");
+                // Spot-check key user parameters
+                Assert(txt.Contains("PreviousAward    RUS_8") &&
+                       txt.Contains("PreviousAward    RUS_9") &&
+                       txt.Contains("LowerRank        Ryadovoy") &&
+                       txt.Contains("UpperRank        Starshina") &&
+                       txt.Contains("KillHuman        20") &&
+                       txt.Contains("KillHuman        49") &&
+                       txt.Contains("KillHuman        90") &&
+                       txt.Contains("KillTank         14") &&
+                       txt.Contains("CaptureEngine    6") &&
+                       txt.Contains("CaptureEngine    9") &&
+                       txt.Contains("KillHuman        100") &&
+                       txt.Contains("Mission          18") &&
+                       txt.Contains("Mission          10"),
+                    "Merged awards.ini contains exact user-specified thresholds & chains");
+            }
+            string mergedZh = Path.Combine(outMod, Path.Combine("Local", Path.Combine("zh", "awards.utf8")));
+            string mergedEn = Path.Combine(outMod, Path.Combine("Local", Path.Combine("en", "awards.utf8")));
+            string zhTxt = File.Exists(mergedZh) ? File.ReadAllText(mergedZh, Encoding.UTF8) : string.Empty;
+            string enTxt = File.Exists(mergedEn) ? File.ReadAllText(mergedEn, Encoding.UTF8) : string.Empty;
+            Assert(zhTxt.Contains("award.RUS_1\t") && zhTxt.Contains("award.GER_1\t") &&
+                   zhTxt.Contains("award.RUS_4\t卫国战争二级勋章") && !zhTxt.Contains("卫国战争游击队员勋章二级") &&
+                   zhTxt.Contains("award.RUS_7\t卫国战争一级勋章") && zhTxt.Contains("award.RUS_11\t金星奖章"),
+                "Merged Local/zh/awards.utf8 keeps all vanilla keys, fixes RUS_4, adds RUS_7..11");
+            Assert(enTxt.Contains("award.RUS_1\t") && enTxt.Contains("award.GER_1\t") &&
+                   enTxt.Contains("award.RUS_4\tORDER OF THE PATRIOTIC WAR, 2ND CLASS") &&
+                   enTxt.Contains("award.RUS_10\tORDER OF GLORY, 1ST CLASS") && enTxt.Contains("award.RUS_11\tGOLD STAR MEDAL"),
+                "Merged Local/en/awards.utf8 keeps all vanilla keys, fixes RUS_4, adds RUS_7..11");
+
+            string mergedDescZh = Path.Combine(outMod, Path.Combine("Local", Path.Combine("zh", "award_desc.utf8")));
+            string mergedDescEn = Path.Combine(outMod, Path.Combine("Local", Path.Combine("en", "award_desc.utf8")));
+            byte[] dzBytes = File.Exists(mergedDescZh) ? File.ReadAllBytes(mergedDescZh) : new byte[0];
+            byte[] deBytes = File.Exists(mergedDescEn) ? File.ReadAllBytes(mergedDescEn) : new byte[0];
+            bool dzBom = dzBytes.Length >= 3 && dzBytes[0] == 0xEF && dzBytes[1] == 0xBB && dzBytes[2] == 0xBF;
+            bool deBom = deBytes.Length >= 3 && deBytes[0] == 0xEF && deBytes[1] == 0xBB && deBytes[2] == 0xBF;
+            string dzTxt = dzBom ? Encoding.UTF8.GetString(dzBytes, 3, dzBytes.Length - 3) : string.Empty;
+            string deTxt = deBom ? Encoding.UTF8.GetString(deBytes, 3, deBytes.Length - 3) : string.Empty;
+            Assert(dzBom && dzTxt.Contains("[AWARD_DESC.RUS_1]") && dzTxt.Contains("[AWARD_DESC.GER_1]") &&
+                   dzTxt.Contains("[AWARD_DESC.RUS_4]\r\n卫国战争二级勋章") && !dzTxt.Contains("卫国战争游击队员勋章二级") &&
+                   dzTxt.Contains("[AWARD_DESC.RUS_7]") && dzTxt.Contains("[AWARD_DESC.RUS_8]") &&
+                   dzTxt.Contains("[AWARD_DESC.RUS_9]") && dzTxt.Contains("[AWARD_DESC.RUS_10]") &&
+                   dzTxt.Contains("[AWARD_DESC.RUS_11]") && dzTxt.Contains("\\n "),
+                "Merged Local/zh/award_desc.utf8 preserves BOM & vanilla sections, fixes RUS_4, adds RUS_7..11");
+            Assert(deBom && deTxt.Contains("[AWARD_DESC.RUS_1]") && deTxt.Contains("[AWARD_DESC.GER_1]") &&
+                   deTxt.Contains("[AWARD_DESC.RUS_4]\r\nORDER OF THE PATRIOTIC WAR, 2ND CLASS") &&
+                   deTxt.Contains("[AWARD_DESC.RUS_7]") && deTxt.Contains("[AWARD_DESC.RUS_8]") &&
+                   deTxt.Contains("[AWARD_DESC.RUS_9]") && deTxt.Contains("[AWARD_DESC.RUS_10]") &&
+                   deTxt.Contains("[AWARD_DESC.RUS_11]") && deTxt.Contains("\\n "),
+                "Merged Local/en/award_desc.utf8 preserves BOM & vanilla sections, fixes RUS_4, adds RUS_7..11");
+        }
+    }
+
+    private static void TestBundledSovietNamePool1941(string gameRoot, string tmpWork)
+    {
+        string fakeRoot = Path.Combine(tmpWork, "names1941_merge_root");
+        string dstHuman = Path.Combine(fakeRoot, Path.Combine("Data", Path.Combine("Units", "Human")));
+        Directory.CreateDirectory(dstHuman);
+        File.Copy(Path.Combine(gameRoot, Path.Combine("Data", Path.Combine("Units", Path.Combine("Human", "PersonNames.ini")))),
+            Path.Combine(dstHuman, "PersonNames.ini"), true);
+        File.Copy(Path.Combine(gameRoot, Path.Combine("Data", Path.Combine("Units", Path.Combine("Human", "PersonLastNames.ini")))),
+            Path.Combine(dstHuman, "PersonLastNames.ini"), true);
+        foreach (string lang in new[] { "zh", "en" })
+        {
+            string lDir = Path.Combine(fakeRoot, Path.Combine("Local", lang));
+            Directory.CreateDirectory(lDir);
+            File.Copy(Path.Combine(gameRoot, Path.Combine("Local", Path.Combine(lang, "names.utf8"))),
+                Path.Combine(lDir, "names.utf8"), true);
+        }
+
+        MissionAssembler asm = new MissionAssembler(fakeRoot, Path.Combine(tmpWork, "names1941_bk"));
+        string outMod = Path.Combine(fakeRoot, Path.Combine("mods", MissionAssembler.ModName));
+        Directory.CreateDirectory(outMod);
+        System.Reflection.MethodInfo deployMi = typeof(MissionAssembler).GetMethod("DeployBundledModAssets",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        Assert(deployMi != null, "MissionAssembler.DeployBundledModAssets accessible for name pool test");
+        if (deployMi == null) return;
+        deployMi.Invoke(asm, new object[] { outMod, string.Empty });
+
+        string mergedNames = Path.Combine(outMod, Path.Combine("Data", Path.Combine("Units", Path.Combine("Human", "PersonNames.ini"))));
+        string mergedLast = Path.Combine(outMod, Path.Combine("Data", Path.Combine("Units", Path.Combine("Human", "PersonLastNames.ini"))));
+        Assert(File.Exists(mergedNames) && File.Exists(mergedLast), "Merged PersonNames.ini & PersonLastNames.ini emitted into Mod");
+
+        List<string> rusFirst = ReadIniSectionEntriesForTest(mergedNames, "Name.Rus.Male");
+        List<string> rusLast = ReadIniSectionEntriesForTest(mergedLast, "LastName.Rus.Male");
+        HashSet<string> firstSet = new HashSet<string>(rusFirst, StringComparer.OrdinalIgnoreCase);
+        HashSet<string> lastSet = new HashSet<string>(rusLast, StringComparer.OrdinalIgnoreCase);
+
+        Assert(rusFirst.Count == 272 && firstSet.Count == 272,
+            "Merged [Name.Rus.Male] has 272 unique entries (122 vanilla + 150 new), got " + rusFirst.Count + " / uniq " + firstSet.Count);
+        Assert(rusLast.Count == 1005 && lastSet.Count == 1005,
+            "Merged [LastName.Rus.Male] has 1005 unique entries (251 vanilla + 754 new), got " + rusLast.Count + " / uniq " + lastSet.Count);
+
+        bool allAsciiBounded = true;
+        foreach (string n in rusFirst)
+            if (n.Length > 11 || !System.Text.RegularExpressions.Regex.IsMatch(n, "^[A-Za-z]+$")) allAsciiBounded = false;
+        foreach (string l in rusLast)
+            if (l.Length > 13 || !System.Text.RegularExpressions.Regex.IsMatch(l, "^[A-Za-z]+$")) allAsciiBounded = false;
+        Assert(allAsciiBounded, "All merged RUS first/last names are pure ASCII letters within length bounds (<=11 / <=13)");
+
+        string namesTxt = File.ReadAllText(mergedNames, Encoding.ASCII);
+        string lastTxt = File.ReadAllText(mergedLast, Encoding.ASCII);
+        Assert(namesTxt.Contains("[Name.Fr.Male]") && namesTxt.Contains("[Name.Ger.Male]") &&
+               lastTxt.Contains("[LastName.Ger.Male]") && lastTxt.Contains("[LastName.Prk.Male]") &&
+               lastSet.Contains("Ivanov") && lastSet.Contains("Shevchenko") && lastSet.Contains("Korhonen") && lastSet.Contains("Magomedov") &&
+               firstSet.Contains("Dmitry") && firstSet.Contains("Dmytro") && firstSet.Contains("Rustam"),
+            "Other nations preserved and sample multi-ethnic RUS entries present");
+
+        foreach (string lang in new[] { "zh", "en" })
+        {
+            string locPath = Path.Combine(outMod, Path.Combine("Local", Path.Combine(lang, "names.utf8")));
+            byte[] bytes = File.Exists(locPath) ? File.ReadAllBytes(locPath) : new byte[0];
+            bool hasBom = bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF;
+            string txt = hasBom ? Encoding.UTF8.GetString(bytes, 3, bytes.Length - 3) : string.Empty;
+            Assert(hasBom && txt.Contains("LastName.Fr.Male.Allaire\t") && txt.Contains("LastName.Rus.Male.Ivanov\t") &&
+                   txt.Contains("LastName.Rus.Male.Shevchenko\tShevchenko") && txt.Contains("LastName.Rus.Male.Korhonen\tKorhonen") &&
+                   txt.Contains("Name.Rus.Male.Dmytro\tDmytro") && txt.Contains("Name.Rus.Male.Rustam\tRustam"),
+                "Merged Local/" + lang + "/names.utf8 preserves BOM, vanilla keys, and adds 1941 multi-ethnic keys");
+        }
+    }
+
+    private static List<string> ReadIniSectionEntriesForTest(string path, string sectionName)
+    {
+        List<string> outList = new List<string>();
+        bool inSec = false;
+        string target = "[" + sectionName + "]";
+        foreach (string raw in File.ReadAllLines(path, Encoding.ASCII))
+        {
+            string t = raw.Trim();
+            if (t.StartsWith("[") && t.EndsWith("]"))
+            {
+                if (inSec) break;
+                if (string.Equals(t, target, StringComparison.OrdinalIgnoreCase)) inSec = true;
+                continue;
+            }
+            if (inSec && t.Length > 0 && !t.StartsWith("//") && !t.StartsWith(";") && !t.StartsWith("#"))
+                outList.Add(t);
+        }
+        return outList;
+    }
+
+    private static void TestBattleDetailTelemetryAndResolver(string gameRoot, string tmpWork)
+    {
+        // 1. TriggerScriptPatcher emits [_DC_ReportEnemyHeavy] with verified flags & hooks
+        CampaignState st = new CampaignState { CurrentDay = 42, CurrentMode = "ATTACK" };
+        string trigOut = Path.Combine(tmpWork, "bd_trigger.ini");
+        List<string> hvy = new List<string> { "AI_GRP_01", "AI_GRP_04" };
+        TriggerScriptPatcher.BuildTriggerIni(gameRoot, st, true, trigOut, null, null, null, null, null, hvy);
+        string trigTxt = File.ReadAllText(trigOut, Encoding.GetEncoding(1251));
+        Assert(trigTxt.Contains("[_DC_ReportEnemyHeavy]") &&
+               trigTxt.Contains("PRINT(\"[DC_HVY_BEGIN] DAY=42\")") &&
+               trigTxt.Contains("PRINT(\"[DC_HVY_KILL] DAY=42 GRP=AI_GRP_01\")") &&
+               trigTxt.Contains("PRINT(\"[DC_HVY_KILL] DAY=42 GRP=AI_GRP_04\")") &&
+               trigTxt.Contains("PRINT(\"[DC_HVY_END] DAY=42\")") &&
+               trigTxt.Contains("AND_TANK, AND_SPG, AND_ARMOREDCAR, AND_CAR, AND_ARTILLERY, AND_HOWITZER, AND_MORTAR, AND_FLAK, AND_HMG") &&
+               trigTxt.Contains("RunTrigger(\"_DC_ReportEnemyHeavy\")"),
+            "TriggerScriptPatcher emits [_DC_ReportEnemyHeavy] with exact flags & hooks");
+
+        // 2. ReserveSavParser picks the LATEST complete [DC_HVY_BEGIN..END] block for Day 42
+        string logPath = Path.Combine(tmpWork, "bd_log.lst");
+        File.WriteAllText(logPath,
+            "[DC_REPORT] DAY=42 RESULT=WIN MODE=ATTACK\r\n" +
+            "[DC_SUP_REM] 1 2 0\r\n" +
+            "[DC_HVY_BEGIN] DAY=42\r\n" +
+            "[DC_HVY_KILL] DAY=42 GRP=AI_GRP_01\r\n" +
+            "[DC_HVY_END] DAY=42\r\n" +
+            "[DC_HVY_BEGIN] DAY=42\r\n" +
+            "[DC_HVY_KILL] DAY=42 GRP=AI_GRP_01\r\n" +
+            "[DC_HVY_KILL] DAY=42 GRP=AI_GRP_04\r\n" +
+            "[DC_HVY_KILL] DAY=42 GRP=AI_GRP_04\r\n" +
+            "[DC_HVY_END] DAY=42\r\n", Encoding.UTF8);
+        LogReportInfo lr = ReserveSavParser.ReadLatestLogReport(logPath);
+        Assert(lr != null && lr.HasEnemyHeavyTelemetry && lr.DestroyedEnemyHeavyGroups.Count == 2 &&
+               lr.DestroyedEnemyHeavyGroups[0] == "AI_GRP_01" && lr.DestroyedEnemyHeavyGroups[1] == "AI_GRP_04",
+            "ReserveSavParser extracts latest deduplicated [DC_HVY_KILL] block");
+
+        // 3. BuildDestroyedEnemyEquipment groups by model & subtracts captured loot
+        CampaignState eqState = new CampaignState
+        {
+            CurrentMissionEnemyHeavy = new List<MissionEnemyHeavyManifest>
+            {
+                new MissionEnemyHeavyManifest { GroupName = "AI_GRP_01", FullName = "tanks/ger/pz_ivf2", DisplayName = "Pz IV F2", Classification = "Tanks", Category = "Vehicle" },
+                new MissionEnemyHeavyManifest { GroupName = "AI_GRP_04", FullName = "tanks/ger/pz_ivf2", DisplayName = "Pz IV F2", Classification = "Tanks", Category = "Vehicle" }
+            }
+        };
+        AfterActionReport eqRep = new AfterActionReport
+        {
+            CapturedLoot = new List<CapturedLootItem>
+            {
+                new CapturedLootItem { FullName = "tanks/ger/pz_ivf2" }
+            }
+        };
+        BattleResultSync.BuildDestroyedEnemyEquipment(eqState, lr, eqRep);
+        Assert(eqRep.DestroyedEnemyEquipment.Count == 1 && eqRep.DestroyedEnemyEquipment[0].Count == 1 &&
+               eqRep.DestroyedEnemyEquipment[0].DisplayName == "Pz IV F2",
+            "BuildDestroyedEnemyEquipment subtracts captured vehicle and groups remaining counts");
+
+        // 4. BattleDetailResolver reconstructs legacy lost unit & fallen crew from day snapshots
+        string savesDir = Path.Combine(tmpWork, "bd_saves");
+        CampaignStateStore store = new CampaignStateStore(savesDir);
+        CampaignState snap10 = new CampaignState { CampaignId = "bd_test", CurrentDay = 10 };
+        snap10.Roster.Add(new RosterUnit
+        {
+            Id = "DC_U0001", DisplayName = "T-34-85", FullName = "tanks/rus/t_34_85", Classification = "Tanks",
+            Deployed = true, CurrentCrew = 2, VeteranLevel = 3, BattlesSurvived = 5, Kills = 40,
+            Crew = new List<CrewMemberState>
+            {
+                new CrewMemberState { FirstName = "Ivan", LastName = "Petrov", Rank = "Leitenant", Level = 3, Kills = 40, Job = "commander" },
+                new CrewMemberState { FirstName = "Petr", LastName = "Sidorov", Rank = "Serzhant", Level = 2, Kills = 40, Job = "driver" }
+            }
+        });
+        snap10.Roster.Add(new RosterUnit
+        {
+            Id = "DC_U0002", DisplayName = "Rifle Squad", FullName = "detachment/rus/test", Classification = "Detachment",
+            Deployed = true, CurrentCrew = 5
+        });
+        store.Save(snap10, true);
+
+        CampaignState snap11 = new CampaignState { CampaignId = "bd_test", CurrentDay = 11 };
+        snap11.Roster.Add(new RosterUnit
+        {
+            Id = "DC_U0002", DisplayName = "Rifle Squad", FullName = "detachment/rus/test", Classification = "Detachment",
+            Deployed = true, CurrentCrew = 4,
+            FallenCrew = new List<CrewMemberState>
+            {
+                new CrewMemberState { FirstName = "Oleg", LastName = "Sokolov", FallenOnDay = 10, Job = "infantry", Kills = 3 }
+            }
+        });
+        store.Save(snap11, true);
+
+        BattleRecord legacyRec = new BattleRecord
+        {
+            Day = 10, Mode = "ATTACK", MapId = "Test", MapNameZh = "Test", Victory = true,
+            PlayerDeployed = 2, PlayerLost = 1, PlayerDamaged = 0, PlayerMenLost = 4,
+            EnemyVehicleKills = 3, EnemyEmplacedKills = 1,
+            DamagedDetails = new List<string> { "T-34-85(击毁)" }
+        };
+        ResolvedBattleDetail det = BattleDetailResolver.Resolve(snap11, legacyRec, store);
+        Assert(det.LostUnits.Count == 1 && det.LostUnits[0].UnitId == "DC_U0001" &&
+               det.FallenSoldiers.Count == 3 && det.UnnamedRecruitsLost == 1 &&
+               !det.HasDetailedEnemyEquipment && det.ReconstructedFromSnapshots,
+            "BattleDetailResolver reconstructs lost unit, 2 tank crew + 1 squad KIA + 1 unnamed recruit from snapshots");
+    }
+
+    private static void TestKurskMpMap02AttackerSpawn(string gameRoot, string tmpWork, CampaignEngine engine)
+    {
+        MapEntryDef map = new MapEntryDef
+        {
+            Id = "kursk_mp_map_02",
+            MapName = "Kursk_MP_MAP_02",
+            GeneratorFolder = "Kursk_MP_MAP_02",
+            NameZh = "Kursk MP 02"
+        };
+        string genDir = Path.Combine(Path.Combine(gameRoot, "Generator"), "Kursk_MP_MAP_02");
+        XmlDocument atkTpl = new XmlDocument(); atkTpl.XmlResolver = null; atkTpl.Load(Path.Combine(genDir, "attack_large.xml"));
+        XmlDocument defTpl = new XmlDocument(); defTpl.XmlResolver = null; defTpl.Load(Path.Combine(genDir, "defend_large.xml"));
+
+        // ATTACK mode: player gets overridden northern red box [775..1190, 1580..1880]
+        List<PlaceholderSlot> pSlotsAtk = SpawnLayoutSolver.ExtractPlaceholders(atkTpl);
+        List<PlaceholderSlot> eSlotsAtk = SpawnLayoutSolver.ExtractPlaceholders(defTpl);
+        RectBounds pAreaAtk = SpawnLayoutSolver.ExtractRect(atkTpl, "DispositionRect_01");
+        RectBounds eAreaAtk = SpawnLayoutSolver.ExtractRect(defTpl, "DispositionRect_01");
+        RectBounds terr = SpawnLayoutSolver.ParseTerritoryBounds(atkTpl.SelectSingleNode("/mission/common/Territory").InnerText);
+        bool ovAtk = MissionAssembler.ApplyMapAttackerSpawnOverrides(map, true, terr, ref pAreaAtk, ref eAreaAtk, pSlotsAtk, eSlotsAtk);
+        bool allAtkInside = true;
+        foreach (PlaceholderSlot s in pSlotsAtk)
+            if (s.X < 775f || s.X > 1190f || s.Y < 1580f || s.Y > 1880f) allAtkInside = false;
+        Assert(ovAtk && pAreaAtk.X == 775f && pAreaAtk.Y == 1580f && pAreaAtk.W == 415f && pAreaAtk.H == 300f && allAtkInside,
+            "Kursk_MP_MAP_02 ATTACK moves DispositionRect_01 & all player slots into [775..1190, 1580..1880]");
+
+        // DEFENSE mode: attacking enemy gets moved north behind the hill crest
+        List<PlaceholderSlot> pSlotsDef = SpawnLayoutSolver.ExtractPlaceholders(defTpl);
+        List<PlaceholderSlot> eSlotsDef = SpawnLayoutSolver.ExtractPlaceholders(atkTpl);
+        RectBounds pAreaDef = SpawnLayoutSolver.ExtractRect(defTpl, "DispositionRect_01");
+        RectBounds eAreaDef = SpawnLayoutSolver.ExtractRect(atkTpl, "DispositionRect_01");
+        bool ovDef = MissionAssembler.ApplyMapAttackerSpawnOverrides(map, false, terr, ref pAreaDef, ref eAreaDef, pSlotsDef, eSlotsDef);
+        bool allDefEnemyNorth = true;
+        foreach (PlaceholderSlot s in eSlotsDef)
+            if (s.X < 775f || s.X > 1190f || s.Y < 1580f || s.Y > 1880f) allDefEnemyNorth = false;
+        Assert(ovDef && eAreaDef.X == 775f && eAreaDef.Y == 1580f && eAreaDef.W == 415f && eAreaDef.H == 300f && allDefEnemyNorth,
+            "Kursk_MP_MAP_02 DEFENSE moves attacking enemy rect & all slots north into [775..1190, 1580..1880]");
+    }
+
+    private static void TestWinterMap04DefenderSpawn(string gameRoot, string tmpWork, CampaignEngine engine)
+    {
+        MapEntryDef map = new MapEntryDef
+        {
+            Id = "WinterMap_04",
+            MapName = "WinterMap_04",
+            GeneratorFolder = "WinterMap_04",
+            NameZh = "WinterMap 04"
+        };
+        string genDir = Path.Combine(Path.Combine(gameRoot, "Generator"), "WinterMap_04");
+        XmlDocument atkTpl = new XmlDocument(); atkTpl.XmlResolver = null; atkTpl.Load(Path.Combine(genDir, "attack_large.xml"));
+        XmlDocument defTpl = new XmlDocument(); defTpl.XmlResolver = null; defTpl.Load(Path.Combine(genDir, "defend_large.xml"));
+        RectBounds terr = SpawnLayoutSolver.ParseTerritoryBounds(defTpl.SelectSingleNode("/mission/common/Territory").InnerText);
+
+        // DEFENSE mode: player defender stays intact at [1200..1600, 375..1675], attacking enemy trimmed to X <= 880
+        List<PlaceholderSlot> pSlotsDef = SpawnLayoutSolver.ExtractPlaceholders(defTpl);
+        List<PlaceholderSlot> eSlotsDef = SpawnLayoutSolver.ExtractPlaceholders(atkTpl);
+        RectBounds pAreaDef = SpawnLayoutSolver.ExtractRect(defTpl, "DispositionRect_01");
+        RectBounds eAreaDef = SpawnLayoutSolver.ExtractRect(atkTpl, "DispositionRect_01");
+        RectBounds objDef;
+        bool ovDef = MissionAssembler.ApplyMapDefenderSpawnOverrides(map, false, terr, ref pAreaDef, ref eAreaDef, pSlotsDef, eSlotsDef, out objDef);
+        SpawnLayoutSolver.EnsureSeparatedAreas(ref pAreaDef, ref eAreaDef, terr, pSlotsDef, eSlotsDef, 320f);
+        bool allDefPlayerInside = true;
+        foreach (PlaceholderSlot s in pSlotsDef)
+            if (s.X < 1200f || s.X > 1600f || s.Y < 375f || s.Y > 1675f) allDefPlayerInside = false;
+        List<MapCoverPoint> wm04Cover = MapCoverCatalog.Load(gameRoot, "WinterMap_04", string.Empty);
+        int fortCount = 0;
+        bool allFortsInside = true;
+        foreach (MapCoverPoint cp in wm04Cover)
+        {
+            if (cp == null || cp.Kind != CoverKind.Fortification) continue;
+            fortCount++;
+            if (cp.X < pAreaDef.X || cp.X > pAreaDef.X + pAreaDef.W || cp.Y < pAreaDef.Y || cp.Y > pAreaDef.Y + pAreaDef.H)
+                allFortsInside = false;
+        }
+        Assert(ovDef && objDef != null &&
+               Math.Abs(pAreaDef.X - 1200f) < 0.1f && Math.Abs(pAreaDef.Y - 375f) < 0.1f &&
+               Math.Abs(pAreaDef.W - 400f) < 0.1f && Math.Abs(pAreaDef.H - 1300f) < 0.1f &&
+               Math.Abs(objDef.X - 1200f) < 0.1f && Math.Abs(objDef.Y - 375f) < 0.1f &&
+               Math.Abs(objDef.W - 400f) < 0.1f && Math.Abs(objDef.H - 1300f) < 0.1f &&
+               SpawnLayoutSolver.RectDistance(pAreaDef, eAreaDef) >= 319.9f &&
+               (eAreaDef.X + eAreaDef.W) <= 880.1f &&
+               allDefPlayerInside && fortCount == 313 && allFortsInside,
+            "WinterMap_04 DEFENSE locks player rect/slots & all 313 forts to [1200..1600, 375..1675] and trims enemy attacker to X<=880");
+
+        // ATTACK mode: enemy defender & objective stay intact at [1200..1600, 375..1675], player attacker trimmed to X <= 880
+        List<PlaceholderSlot> pSlotsAtk = SpawnLayoutSolver.ExtractPlaceholders(atkTpl);
+        List<PlaceholderSlot> eSlotsAtk = SpawnLayoutSolver.ExtractPlaceholders(defTpl);
+        RectBounds pAreaAtk = SpawnLayoutSolver.ExtractRect(atkTpl, "DispositionRect_01");
+        RectBounds eAreaAtk = SpawnLayoutSolver.ExtractRect(defTpl, "DispositionRect_01");
+        RectBounds objAtk;
+        bool ovAtk = MissionAssembler.ApplyMapDefenderSpawnOverrides(map, true, terr, ref pAreaAtk, ref eAreaAtk, pSlotsAtk, eSlotsAtk, out objAtk);
+        bool trimmedAtk = SpawnLayoutSolver.EnsureSeparatedAreas(ref pAreaAtk, ref eAreaAtk, terr, pSlotsAtk, eSlotsAtk, 320f);
+        bool allAtkEnemyInside = true;
+        foreach (PlaceholderSlot s in eSlotsAtk)
+            if (s.X < 1200f || s.X > 1600f || s.Y < 375f || s.Y > 1675f) allAtkEnemyInside = false;
+        Assert(ovAtk && trimmedAtk && objAtk != null &&
+               Math.Abs(eAreaAtk.X - 1200f) < 0.1f && Math.Abs(eAreaAtk.Y - 375f) < 0.1f &&
+               Math.Abs(eAreaAtk.W - 400f) < 0.1f && Math.Abs(eAreaAtk.H - 1300f) < 0.1f &&
+               Math.Abs(objAtk.X - 1200f) < 0.1f && Math.Abs(objAtk.Y - 375f) < 0.1f &&
+               Math.Abs(objAtk.W - 400f) < 0.1f && Math.Abs(objAtk.H - 1300f) < 0.1f &&
+               SpawnLayoutSolver.RectDistance(pAreaAtk, eAreaAtk) >= 319.9f &&
+               (pAreaAtk.X + pAreaAtk.W) <= 880.1f &&
+               allAtkEnemyInside,
+            "WinterMap_04 ATTACK locks enemy defender/objective to [1200..1600, 375..1675] and trims player attacker to X<=880");
+    }
+
+    private static void TestDirectFireCanisterAmmo(string gameRoot, string tmpWork)
+    {
+        string tmpMod = Path.Combine(tmpWork, "canister_mod_test");
+        Directory.CreateDirectory(tmpMod);
+        MissionAssembler ma = new MissionAssembler(gameRoot, Path.Combine(tmpWork, "canister_bk"));
+        System.Reflection.MethodInfo deploy = typeof(MissionAssembler).GetMethod(
+            "DeployBundledModAssets",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        Assert(deploy != null, "MissionAssembler.DeployBundledModAssets accessible for canister test");
+        deploy.Invoke(ma, new object[] { tmpMod, string.Empty });
+
+        // 1. Icon TGA & MAT verification
+        string tgaPath = Path.Combine(tmpMod, "Data\\GUI\\Ingame\\Icons\\Magazines\\Canister.tga");
+        string matPath = Path.Combine(tmpMod, "Data\\GUI\\Ingame\\Icons\\Magazines\\Canister.mat");
+        bool iconOk = false;
+        if (File.Exists(tgaPath) && File.Exists(matPath))
+        {
+            byte[] tb = File.ReadAllBytes(tgaPath);
+            int w = BitConverter.ToUInt16(tb, 12);
+            int h = BitConverter.ToUInt16(tb, 14);
+            iconOk = tb.Length == 14098 && w == 64 && h == 55 && tb[16] == 32 && tb[17] == 0x28 &&
+                     File.ReadAllText(matPath).Contains("Canister.tga");
+        }
+        Assert(iconOk, "Canister.tga (64x55 32-bit BGRA desc=0x28 14098B) & Canister.mat verified");
+
+        // 2. All 4 Soviet canister Ammo INIs & Magazine INIs (towed artillery only; USA 37mm M2 removed)
+        string[] ammos = new[]
+        {
+            "Rus\\45mm_USh_243_Canister",
+            "Rus\\57mm_USh_271_Canister",
+            "Rus\\76_2mm_USh_353_Canister",
+            "Rus\\76_2mm_USh_354_Canister"
+        };
+        bool ammoOk = true;
+        foreach (string a in ammos)
+        {
+            string af = Path.Combine(tmpMod, "Data\\Ammo\\" + a + ".ini");
+            string mf = Path.Combine(tmpMod, "Data\\Items\\Magazines\\" + a + "\\unit.ini");
+            if (!File.Exists(af) || !File.Exists(mf)) { ammoOk = false; break; }
+            string at = File.ReadAllText(af, Encoding.ASCII);
+            string mt = File.ReadAllText(mf, Encoding.ASCII);
+            if (!at.Contains("AiAmmoType  \tINC") || !at.Contains("SplashPower \t0") || !at.Contains("fragmentDistribution\tCanister_"))
+                ammoOk = false;
+            if (!mt.Contains("IconName    \tMagazines\\Canister.mat") || !mt.Contains("BulletPattern\t" + a))
+                ammoOk = false;
+        }
+        bool noUsaM2 = !File.Exists(Path.Combine(tmpMod, "Data\\Ammo\\USA\\37mm_M2_Canister.ini")) &&
+                       !File.Exists(Path.Combine(tmpMod, "Data\\Items\\Magazines\\USA\\37mm_M2_Canister\\unit.ini"));
+        Assert(ammoOk && noUsaM2, "All 4 Soviet canister Ammo INIs (INC, SplashPower=0, Canister_* cone) & Magazine INIs valid; USA 37mm M2 absent");
+
+        // 3. Merged damage.ini, ammogroup.ini, ammorating.ini
+        Encoding cp1251 = Encoding.GetEncoding(1251);
+        string dmgText = cp1251.GetString(File.ReadAllBytes(Path.Combine(tmpMod, "Data\\Settings\\damage.ini")));
+        Assert(dmgText.Contains("Canister_45mm") && dmgText.Contains("Canister_57mm") && dmgText.Contains("Canister_76mm") && dmgText.Contains("Shell_HE"),
+            "Merged damage.ini preserves Shell_HE & CP1251 comments and adds Canister_45mm/57mm/76mm");
+
+        string agText = cp1251.GetString(File.ReadAllBytes(Path.Combine(tmpMod, "Data\\Settings\\ammogroup.ini")));
+        Assert(agText.Contains("[HE]") && agText.Contains("INC"),
+            "Merged ammogroup.ini adds INC to [HE] group");
+
+        string arText = cp1251.GetString(File.ReadAllBytes(Path.Combine(tmpMod, "Data\\Settings\\ammorating.ini")));
+        bool arRowsOk = arText.Contains("[GROUP_INC]") && arText.Contains("GROUP_INC");
+        bool inGun = false;
+        int gunCols = 0;
+        foreach (string raw in arText.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None))
+        {
+            string lt = raw.Trim();
+            if (lt.StartsWith("[") && lt.EndsWith("]")) { inGun = string.Equals(lt, "[Gun]", StringComparison.OrdinalIgnoreCase); continue; }
+            if (!inGun || lt.Length == 0 || lt.StartsWith("//") || lt.StartsWith(";")) continue;
+            string[] toks = System.Text.RegularExpressions.Regex.Split(lt, @"\s+");
+            if (string.Equals(toks[0], "AMMO", StringComparison.OrdinalIgnoreCase)) { gunCols = toks.Length - 1; continue; }
+            if (toks[0] == "KDistance" || toks[0] == "GroupingDist" || toks[0] == "SizeTargetForGrouping") continue;
+            if (toks.Length - 1 != gunCols * 2) arRowsOk = false;
+        }
+        Assert(arRowsOk && gunCols == 8, "Merged ammorating.ini has [GROUP_INC] & 8-group (16-col) alignment across all [Gun] rows (cols=" + gunCols + ")");
+
+        // 4. Only the 6 non-muzzle-brake towed artillery guns patched; tank guns & ZiS-3/ZiS-3Sh strictly NOT patched
+        string[] guns = new[]
+        {
+            "Data/Guns/Rus/45mm_AT_obr_37.ini", "Data/Guns/Rus/45mm_AT_obr_42.ini",
+            "Data/Guns/Rus/57mm_ZIS_2.ini",
+            "Data/Guns/Rus/76_2mm_Polk_obr_27.ini", "Data/Guns/Rus/76_2mm_Polk_obr_43.ini",
+            "Data/Guns/Rus/76_2mm_M1902_30.ini"
+        };
+        bool gunsOk = true;
+        foreach (string gr in guns)
+        {
+            string gf = Path.Combine(tmpMod, gr.Replace('/', Path.DirectorySeparatorChar));
+            if (!File.Exists(gf)) { gunsOk = false; break; }
+            string gt = cp1251.GetString(File.ReadAllBytes(gf));
+            if (!gt.Contains("Detonator   \t0.005") || !gt.Contains("_Canister]")) gunsOk = false;
+        }
+        bool noExcludedGuns = !File.Exists(Path.Combine(tmpMod, "Data\\Guns\\Rus\\76_2mm_ZIS_3.ini")) &&
+                              !File.Exists(Path.Combine(tmpMod, "Data\\Guns\\Rus\\76_2mm_ZIS_3Sh.ini")) &&
+                              !File.Exists(Path.Combine(tmpMod, "Data\\Guns\\Rus\\45mm_20K.ini")) &&
+                              !File.Exists(Path.Combine(tmpMod, "Data\\Guns\\Rus\\76_2mm_F_34.ini")) &&
+                              !File.Exists(Path.Combine(tmpMod, "Data\\Guns\\USA\\37mm_M6.ini"));
+        Assert(gunsOk && noExcludedGuns, "All 6 towed artillery guns patched with single-float Detonator 0.005; tank guns & ZiS-3/ZiS-3Sh excluded");
+
+        // 5. Additive ammo capacity check on towed artillery units; tanks & armored cars NOT patched
+        string p45 = cp1251.GetString(File.ReadAllBytes(Path.Combine(tmpMod, "Data\\Units\\Artillery\\rus\\45mm_AT_gun_mod_1938\\parts.ini")));
+        string p57 = cp1251.GetString(File.ReadAllBytes(Path.Combine(tmpMod, "Data\\Units\\Artillery\\rus\\57mm_ZIS_2\\parts.ini")));
+        string p76r = cp1251.GetString(File.ReadAllBytes(Path.Combine(tmpMod, "Data\\Units\\Artillery\\rus\\76_mm_obr_1943\\parts.ini")));
+        string p76m = cp1251.GetString(File.ReadAllBytes(Path.Combine(tmpMod, "Data\\Units\\Artillery\\Rus\\76mm_M1902\\parts.ini")));
+        bool unitsOk =
+            p45.Contains("Group1_MaxItems 158") && p45.Contains("45mm_USh_243_Canister 8") && p45.Contains("45mm_UO_243_HE 60") &&
+            p57.Contains("Group1_MaxItems 128") && p57.Contains("57mm_USh_271_Canister 8") &&
+            p76r.Contains("Group1_MaxItems 82") && p76r.Contains("76_2mm_USh_353_Canister 10") &&
+            p76m.Contains("Group1_MaxItems 125") && p76m.Contains("76_2mm_USh_354_Canister 10");
+        bool noTankUnits =
+            !File.Exists(Path.Combine(tmpMod, "Data\\Units\\Tanks\\Rus\\t_34_mod_1941\\parts.ini")) &&
+            !File.Exists(Path.Combine(tmpMod, "Data\\Units\\Tanks\\Rus\\t_26_mod_1933\\parts.ini")) &&
+            !File.Exists(Path.Combine(tmpMod, "Data\\Units\\ArmoredCar\\Rus\\BA_10M_Kursk1943\\parts.ini"));
+        Assert(unitsOk && noTankUnits, "Towed artillery BackPackSets increment MaxItems additively; tanks & armored cars excluded");
+
+        // 6. Localization merge check
+        string zhItems = File.ReadAllText(Path.Combine(tmpMod, "Local\\zh\\items.utf8"), Encoding.UTF8);
+        string enItems = File.ReadAllText(Path.Combine(tmpMod, "Local\\en\\items.utf8"), Encoding.UTF8);
+        bool locOk = zhItems.Contains("Magazine.Rus.45mm_USh_243_Canister") && !zhItems.Contains("Magazine.USA.37mm_M2_Canister") &&
+                     enItems.Contains("Magazine.Rus.76_2mm_USh_354_Canister") && enItems.Contains("Magazine.Rus.57mm_USh_271_Canister");
+        Assert(locOk, "Merged Local/{zh,en}/items.utf8 contain all 4 Soviet canister entries and omit USA 37mm M2");
+    }
+
+    private static void TestVehicleTacticalNumberPersistence(string gameRoot, string tmpWork)
+    {
+        // 1. Parse real vehicle tactical numbers from latest autoend_ebs_* save
+        List<SaveHeaderInfo> saves = ReserveSavParser.ScanSaves(gameRoot, MissionAssembler.CampaignSid);
+        SaveHeaderInfo ebs = null;
+        foreach (SaveHeaderInfo h in saves)
+        {
+            if (h.HasReservesSav && h.SaveFolderName.StartsWith("autoend_ebs_", StringComparison.OrdinalIgnoreCase))
+            {
+                ebs = h;
+                break;
+            }
+        }
+        bool foundNumber = false;
+        if (ebs != null)
+        {
+            List<ParsedReserveUnit> parsed = ReserveSavParser.ParseReservesFile(Path.Combine(ebs.SaveDir, "reservs.sav"));
+            foreach (ParsedReserveUnit pu in parsed)
+            {
+                if (pu.PaintNumbers != null && pu.PaintNumbers.Count > 0 && !string.IsNullOrEmpty(pu.GuiRegimentName))
+                {
+                    foundNumber = true;
+                    break;
+                }
+            }
+        }
+        Assert(foundNumber, "ReserveSavParser decodes ACPaintScheme.numbers & GUIRegimentName from real autoend_ebs_* save");
+
+        // 2. Leading-zero preservation when engine integer matches custom string
+        string keptZero = BattleResultSync.ResolveDisplayTacticalNumber("039", "39",
+            new List<VehiclePaintNumber> { new VehiclePaintNumber { Name = "big", Number = 39 } });
+        string updatedNew = BattleResultSync.ResolveDisplayTacticalNumber("039", "342",
+            new List<VehiclePaintNumber> { new VehiclePaintNumber { Name = "big", Number = 342 } });
+        Assert(keptZero == "039" && updatedNew == "342",
+            "ResolveDisplayTacticalNumber preserves leading zeros ('039') and adopts changed engine numbers ('342')");
+
+        // 3. MissionAssembler writes <Numbers><Number Name="big" I="388" /></Numbers>
+        UnitCatalog catalog = UnitCatalog.Load(gameRoot, string.Empty);
+        string dataRoot = Path.Combine(tmpWork, "Data");
+        FactionConfig rus = FactionData.LoadFaction(dataRoot, "RUS");
+        FactionConfig ger = FactionData.LoadFaction(dataRoot, "GER");
+        TheaterConfig east = FactionData.LoadTheater(dataRoot, "eastern_front");
+        CampaignEngine engine = new CampaignEngine(catalog, rus, ger, east);
+        CampaignState st = CampaignEngine.CreateNewCampaign("t_vehnum", "eastern_front", "RUS", "GER", "Normal", "", catalog, rus, east, gameRoot);
+        RosterUnit tank = null;
+        foreach (RosterUnit ru in st.Roster)
+        {
+            if (BattleResultSync.IsVehicleUnit(ru.Classification, ru.FullName))
+            {
+                tank = ru;
+                break;
+            }
+        }
+        if (tank == null)
+        {
+            tank = CampaignEngine.CreateRosterUnit(st, "tanks/rus/t_34_85", catalog, false);
+            tank.Deployed = true;
+            st.Roster.Add(tank);
+        }
+        tank.TacticalNumber = "039";
+        tank.PaintNumbers = new List<VehiclePaintNumber> { new VehiclePaintNumber { Name = "big", Number = 39 } };
+
+        // 3. MissionAssembler.BuildUnitElement writes <Numbers><Number Name="big" I="39" /></Numbers> without touching real game folder
+        MissionAssembler asm = new MissionAssembler(gameRoot, Path.Combine(tmpWork, "vehnum_bk"));
+        System.Reflection.MethodInfo mi = typeof(MissionAssembler).GetMethod("BuildUnitElement",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        Assert(mi != null, "MissionAssembler.BuildUnitElement accessible for tactical number test");
+        if (mi != null)
+        {
+            XmlDocument doc = new XmlDocument();
+            PlaceholderSlot slot = new PlaceholderSlot { X = 100f, Y = 100f, Azimut = 0f, Classification = "tanks" };
+            object[] args = new object[]
+            {
+                doc, tank.FullName, tank.Id, tank.EngineCrewLevel, Math.Max(1, tank.CurrentCrew),
+                tank.Crew, tank.BrokenParts, null, null,
+                tank.TacticalNumber, tank.PaintNumbers, string.Empty,
+                slot, null, rus, catalog, true, 10
+            };
+            XmlElement uEl = mi.Invoke(asm, args) as XmlElement;
+            string xmlText = uEl != null ? uEl.OuterXml : string.Empty;
+            Assert(xmlText.Contains("<Numbers>") && xmlText.Contains("<Number Name=\"big\" I=\"39\""),
+                "Mission.xml <unit> emits <Numbers><Number Name=\"big\" I=\"39\" /></Numbers> for custom vehicle number '039'");
         }
     }
 

@@ -7,6 +7,44 @@ using ToWRearmedEditor;
 
 namespace ToWDynamicCampaign
 {
+    public sealed class TechUnitUnlockDef
+    {
+        public string UnitFullName;
+        public string NameZh;
+        public int MpCost;
+        public int InitialVeteranLevel;
+        public List<string> Tags = new List<string>();
+
+        public TechUnitUnlockDef Clone()
+        {
+            return new TechUnitUnlockDef
+            {
+                UnitFullName = UnitFullName,
+                NameZh = NameZh,
+                MpCost = MpCost,
+                InitialVeteranLevel = InitialVeteranLevel,
+                Tags = Tags != null ? new List<string>(Tags) : new List<string>()
+            };
+        }
+    }
+
+    public sealed class TechSupportUnlockDef
+    {
+        public string SupportPreset;
+        public string NameZh;
+        public int ApCost;
+
+        public TechSupportUnlockDef Clone()
+        {
+            return new TechSupportUnlockDef
+            {
+                SupportPreset = SupportPreset,
+                NameZh = NameZh,
+                ApCost = ApCost
+            };
+        }
+    }
+
     public sealed class TechNodeDef
     {
         public string Id;
@@ -17,6 +55,8 @@ namespace ToWDynamicCampaign
         public string NodeKind;       // Unit, Support, CommandCap
         public string UnitFullName;   // e.g. tanks/rus/t_34_mod_1941
         public string SupportPreset;  // e.g. Art_82mm_mod_1941_HE
+        public List<TechUnitUnlockDef> UnlockedUnits = new List<TechUnitUnlockDef>();
+        public List<TechSupportUnlockDef> UnlockedSupports = new List<TechSupportUnlockDef>();
         public int CommandCapBonus;   // Additional deploy points unlocked (Phase 2 T2.1.5)
         public int CommandUnitsBonus; // Additional max deploy unit slots unlocked
         public int RpCost;
@@ -26,6 +66,68 @@ namespace ToWDynamicCampaign
         public List<string> Prerequisites = new List<string>();
         public List<string> Tags = new List<string>(); // Hidden unit classification tags (Infantry, Detachment, Light_Tank, Medium_Tank, Heavy_Tank, AT_gun, tow_AA_gun, motorized_AA_gun, MG, Artillery, ArmoredCar, SPG)
         public string Description;
+
+        public List<TechUnitUnlockDef> GetEffectiveUnits()
+        {
+            List<TechUnitUnlockDef> result = new List<TechUnitUnlockDef>();
+            if (UnlockedUnits != null && UnlockedUnits.Count > 0)
+            {
+                foreach (TechUnitUnlockDef u in UnlockedUnits)
+                {
+                    if (u == null || string.IsNullOrWhiteSpace(u.UnitFullName)) continue;
+                    result.Add(new TechUnitUnlockDef
+                    {
+                        UnitFullName = u.UnitFullName.Trim(),
+                        NameZh = !string.IsNullOrEmpty(u.NameZh) ? u.NameZh : NameZh,
+                        MpCost = u.MpCost > 0 ? u.MpCost : MpCost,
+                        InitialVeteranLevel = u.InitialVeteranLevel > 0 ? u.InitialVeteranLevel : InitialVeteranLevel,
+                        Tags = (u.Tags != null && u.Tags.Count > 0)
+                            ? new List<string>(u.Tags)
+                            : (Tags != null ? new List<string>(Tags) : new List<string>())
+                    });
+                }
+            }
+            else if (!string.IsNullOrWhiteSpace(UnitFullName))
+            {
+                result.Add(new TechUnitUnlockDef
+                {
+                    UnitFullName = UnitFullName.Trim(),
+                    NameZh = NameZh,
+                    MpCost = MpCost,
+                    InitialVeteranLevel = InitialVeteranLevel,
+                    Tags = Tags != null ? new List<string>(Tags) : new List<string>()
+                });
+            }
+            return result;
+        }
+
+        public List<TechSupportUnlockDef> GetEffectiveSupports()
+        {
+            List<TechSupportUnlockDef> result = new List<TechSupportUnlockDef>();
+            if (UnlockedSupports != null && UnlockedSupports.Count > 0)
+            {
+                foreach (TechSupportUnlockDef s in UnlockedSupports)
+                {
+                    if (s == null || string.IsNullOrWhiteSpace(s.SupportPreset)) continue;
+                    result.Add(new TechSupportUnlockDef
+                    {
+                        SupportPreset = s.SupportPreset.Trim(),
+                        NameZh = !string.IsNullOrEmpty(s.NameZh) ? s.NameZh : NameZh,
+                        ApCost = s.ApCost > 0 ? s.ApCost : ApCost
+                    });
+                }
+            }
+            else if (!string.IsNullOrWhiteSpace(SupportPreset))
+            {
+                result.Add(new TechSupportUnlockDef
+                {
+                    SupportPreset = SupportPreset.Trim(),
+                    NameZh = NameZh,
+                    ApCost = ApCost
+                });
+            }
+            return result;
+        }
     }
 
     public sealed class FactionConfig
@@ -102,7 +204,11 @@ namespace ToWDynamicCampaign
         public int Kills;
         public int HumanKills;
         public int VehicleKills;
+        public int LightVehicleKills;
+        public int TankKills;
+        public int SpgKills;
         public int EmplacedKills;
+        public int Captures;
         public int MissionsCarried;
         public int Health = 100;
         public bool Alive = true;
@@ -151,7 +257,11 @@ namespace ToWDynamicCampaign
             c.Kills = Kills;
             c.HumanKills = HumanKills;
             c.VehicleKills = VehicleKills;
+            c.LightVehicleKills = LightVehicleKills;
+            c.TankKills = TankKills;
+            c.SpgKills = SpgKills;
             c.EmplacedKills = EmplacedKills;
+            c.Captures = Captures;
             c.MissionsCarried = MissionsCarried;
             c.Health = Health;
             c.Alive = Alive;
@@ -189,6 +299,12 @@ namespace ToWDynamicCampaign
         public string TimestampUtc = string.Empty;
     }
 
+    public sealed class VehiclePaintNumber
+    {
+        public string Name = string.Empty;
+        public int Number;
+    }
+
     public sealed class RosterUnit
     {
         public string Id;               // DC_U0001
@@ -211,11 +327,17 @@ namespace ToWDynamicCampaign
         public int Kills;
         public int HumanKills;
         public int VehicleKills;
+        public int LightVehicleKills;
+        public int TankKills;
+        public int SpgKills;
         public int EmplacedKills;
+        public int Captures;
         public int TotalLossesMen;
         public int BattlesSurvived;
         public bool IsCaptured;
         public string LeadPersonName = string.Empty;
+        public string TacticalNumber = string.Empty;
+        public List<VehiclePaintNumber> PaintNumbers = new List<VehiclePaintNumber>();
         public List<CrewMemberState> Crew = new List<CrewMemberState>();
         public List<CrewMemberState> FallenCrew = new List<CrewMemberState>();
 
@@ -250,6 +372,65 @@ namespace ToWDynamicCampaign
         public float Calldown = 110f;
     }
 
+    public sealed class MissionEnemyHeavyManifest
+    {
+        public string GroupName = string.Empty;
+        public string FullName = string.Empty;
+        public string DisplayName = string.Empty;
+        public string Classification = string.Empty;
+        public string Category = string.Empty; // Vehicle / Emplaced
+    }
+
+    public sealed class BattleUnitLossRecord
+    {
+        public string UnitId = string.Empty;
+        public string DisplayName = string.Empty;
+        public string FullName = string.Empty;
+        public string Classification = string.Empty;
+        public string Outcome = string.Empty; // Lost / Damaged
+        public int CrewBefore;
+        public int CrewAfter;
+        public int VeteranLevel;
+        public int BattlesSurvived;
+        public int Kills;
+        public string LeadPersonName = string.Empty;
+        public string DamageSeverity = string.Empty;
+        public string DamageSummary = string.Empty;
+    }
+
+    public sealed class BattleFallenSoldierRecord
+    {
+        public string UnitId = string.Empty;
+        public string UnitDisplayName = string.Empty;
+        public string HumanUnitPath = string.Empty;
+        public string Country = string.Empty;
+        public string FullName = string.Empty;
+        public string Job = string.Empty;
+        public string Rank = string.Empty;
+        public int RankId;
+        public int Level;
+        public int MissionsCarried;
+        public int Kills;
+        public int HumanKills;
+        public int VehicleKills;
+        public int LightVehicleKills;
+        public int TankKills;
+        public int SpgKills;
+        public int EmplacedKills;
+        public int Captures;
+        public List<int> AwardIds = new List<int>();
+        public bool UnitLost;
+    }
+
+    public sealed class BattleDestroyedEquipmentRecord
+    {
+        public string FullName = string.Empty;
+        public string DisplayName = string.Empty;
+        public string Classification = string.Empty;
+        public string Category = string.Empty; // Vehicle / Emplaced
+        public int Count;
+    }
+
     public sealed class BattleRecord
     {
         public int Day;
@@ -261,6 +442,10 @@ namespace ToWDynamicCampaign
         public int PlayerLost;
         public int PlayerDamaged;
         public List<string> DamagedDetails = new List<string>();
+        public List<BattleUnitLossRecord> LostUnits = new List<BattleUnitLossRecord>();
+        public List<BattleUnitLossRecord> DamagedUnits = new List<BattleUnitLossRecord>();
+        public List<BattleFallenSoldierRecord> FallenSoldiers = new List<BattleFallenSoldierRecord>();
+        public List<BattleDestroyedEquipmentRecord> DestroyedEnemyEquipment = new List<BattleDestroyedEquipmentRecord>();
         public int EnemyKills;
         public int EnemyHumanKills;
         public int EnemyVehicleKills;
@@ -331,6 +516,7 @@ namespace ToWDynamicCampaign
         public List<RosterUnit> Roster = new List<RosterUnit>();
         public List<SupportSlot> Supports = new List<SupportSlot>();
         public List<BattleRecord> History = new List<BattleRecord>();
+        public List<MissionEnemyHeavyManifest> CurrentMissionEnemyHeavy = new List<MissionEnemyHeavyManifest>();
 
         public string NextRosterId()
         {
@@ -350,6 +536,8 @@ namespace ToWDynamicCampaign
         public int CrewCount;
         public int SellMpValue;
         public bool KeepInRoster = true;
+        public string TacticalNumber = string.Empty;
+        public List<VehiclePaintNumber> PaintNumbers = new List<VehiclePaintNumber>();
         public List<CrewMemberState> CapturedCrew = new List<CrewMemberState>();
         public List<DamagedPartState> BrokenParts = new List<DamagedPartState>();
     }
@@ -371,11 +559,17 @@ namespace ToWDynamicCampaign
         public int KillsDelta;
         public int HumanKillsDelta;
         public int VehicleKillsDelta;
+        public int LightVehicleKillsDelta;
+        public int TankKillsDelta;
+        public int SpgKillsDelta;
         public int EmplacedKillsDelta;
+        public int CapturesDelta;
         public int MenLostDelta;
         public int OldVetLevel;
         public int NewVetLevel;
         public string LeadPersonName;
+        public string TacticalNumber = string.Empty;
+        public List<VehiclePaintNumber> PaintNumbers = new List<VehiclePaintNumber>();
         public List<CrewMemberState> SurvivingCrew = new List<CrewMemberState>();
         public List<CrewMemberState> FallenCrew = new List<CrewMemberState>();
     }
@@ -400,6 +594,7 @@ namespace ToWDynamicCampaign
         public int ApReward;
         public List<UnitBattleOutcome> UnitOutcomes = new List<UnitBattleOutcome>();
         public List<CapturedLootItem> CapturedLoot = new List<CapturedLootItem>();
+        public List<BattleDestroyedEquipmentRecord> DestroyedEnemyEquipment = new List<BattleDestroyedEquipmentRecord>();
         public bool HasSupportTelemetry;
         public int RemainingMortarCalls;
         public int RemainingArtilleryCalls;

@@ -9,10 +9,32 @@ namespace ToWDynamicCampaign
     /// </summary>
     public static class CrewTransferService
     {
+        public static bool BackfillMissingCrewJobs(RosterUnit u, UnitCatalog catalog)
+        {
+            if (u == null || u.Crew == null || u.Crew.Count == 0) return false;
+            UnitCatalogEntry info = catalog != null ? catalog.Find(u.FullName) : null;
+            bool isDet = string.Equals(u.Classification, "detachment", StringComparison.OrdinalIgnoreCase);
+            bool changed = false;
+            for (int i = 0; i < u.Crew.Count; i++)
+            {
+                CrewMemberState m = u.Crew[i];
+                if (m == null || !string.IsNullOrEmpty(m.Job)) continue;
+                string job = string.Empty;
+                if (info != null && info.CrewSlots != null && i < info.CrewSlots.Count && !string.IsNullOrEmpty(info.CrewSlots[i].Job))
+                    job = info.CrewSlots[i].Job;
+                else
+                    job = isDet ? (i == 0 ? "commander" : "infantry") : (i == 0 ? "commander" : "loader");
+                m.Job = job.ToLowerInvariant();
+                changed = true;
+            }
+            return changed;
+        }
+
         public static void EnsureCrewSlotsInitialized(RosterUnit u, UnitCatalog catalog, FactionConfig faction)
         {
             if (u == null) return;
             if (u.Crew == null) u.Crew = new List<CrewMemberState>();
+            BackfillMissingCrewJobs(u, catalog);
             if (u.Crew.Count >= u.CurrentCrew) return;
 
             UnitCatalogEntry info = catalog != null ? catalog.Find(u.FullName) : null;

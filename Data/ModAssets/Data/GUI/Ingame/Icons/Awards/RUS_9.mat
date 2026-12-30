@@ -1,0 +1,10 @@
+[ClassInfo]
+ClassName TMaterial
+[Layer0]
+tfModulate 1
+tfNoWriteZ 1
+tfMinLinear 1
+tfMagLinear 1
+tfBlend 1
+tfNoDegradation 1
+TextureName RUS_9.tga

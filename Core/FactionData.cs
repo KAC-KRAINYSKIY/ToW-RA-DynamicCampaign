@@ -15,8 +15,9 @@ namespace ToWDynamicCampaign
             string rusPath = Path.Combine(factionsDir, "rus.json");
             string gerPath = Path.Combine(factionsDir, "ger.json");
             string eastPath = Path.Combine(theatersDir, "eastern_front.json");
+            string allEuropePath = Path.Combine(theatersDir, "all_europe.json");
 
-            if (File.Exists(rusPath) && File.Exists(gerPath) && File.Exists(eastPath))
+            if (File.Exists(rusPath) && File.Exists(gerPath) && File.Exists(eastPath) && File.Exists(allEuropePath))
                 return;
 
             try
@@ -26,6 +27,7 @@ namespace ToWDynamicCampaign
                 if (!File.Exists(rusPath)) DcJson.SaveFile(rusPath, BuildDefaultRusFaction());
                 if (!File.Exists(gerPath)) DcJson.SaveFile(gerPath, BuildDefaultGerFaction());
                 if (!File.Exists(eastPath)) DcJson.SaveFile(eastPath, BuildDefaultEasternFrontTheater());
+                if (!File.Exists(allEuropePath)) DcJson.SaveFile(allEuropePath, BuildDefaultAllEuropeTheater());
             }
             catch
             {
@@ -110,13 +112,27 @@ namespace ToWDynamicCampaign
             foreach (TechNodeDef n in faction.TechTree)
             {
                 if (!string.Equals(n.NodeKind, "Unit", StringComparison.OrdinalIgnoreCase)) continue;
-                UnitCatalogEntry u = catalog.Find(n.UnitFullName);
-                if (u != null && u.Cost > 0)
+                if (n.UnlockedUnits != null && n.UnlockedUnits.Count > 0)
                 {
-                    if (n.MpCost != u.Cost)
+                    foreach (TechUnitUnlockDef ue in n.UnlockedUnits)
                     {
-                        n.MpCost = u.Cost;
-                        n.ApCost = Math.Max(5, u.Cost / 8);
+                        if (ue == null || string.IsNullOrWhiteSpace(ue.UnitFullName)) continue;
+                        UnitCatalogEntry u = catalog.Find(ue.UnitFullName);
+                        if (u != null && u.Cost > 0 && ue.MpCost != u.Cost)
+                        {
+                            ue.MpCost = u.Cost;
+                            updated++;
+                        }
+                    }
+                    continue;
+                }
+                UnitCatalogEntry uSingle = catalog.Find(n.UnitFullName);
+                if (uSingle != null && uSingle.Cost > 0)
+                {
+                    if (n.MpCost != uSingle.Cost)
+                    {
+                        n.MpCost = uSingle.Cost;
+                        n.ApCost = Math.Max(5, uSingle.Cost / 8);
                         updated++;
                     }
                 }
@@ -161,8 +177,11 @@ namespace ToWDynamicCampaign
         public static TheaterConfig LoadTheater(string dataRoot, string theaterId)
         {
             EnsureDefaultDataFiles(dataRoot);
-            string path = Path.Combine(Path.Combine(dataRoot, "Theaters"), theaterId.ToLowerInvariant() + ".json");
+            string normId = string.IsNullOrEmpty(theaterId) ? "eastern_front" : theaterId.Trim().ToLowerInvariant();
+            string path = Path.Combine(Path.Combine(dataRoot, "Theaters"), normId + ".json");
             if (File.Exists(path)) return DcJson.LoadFile<TheaterConfig>(path);
+            if (string.Equals(normId, "all_europe", StringComparison.OrdinalIgnoreCase))
+                return BuildDefaultAllEuropeTheater();
             return BuildDefaultEasternFrontTheater();
         }
 
@@ -180,13 +199,35 @@ namespace ToWDynamicCampaign
 
                 if (string.Equals(n.NodeKind, "Unit", StringComparison.OrdinalIgnoreCase))
                 {
-                    if (catalog != null && catalog.Find(n.UnitFullName) == null)
-                        errors.Add("Missing unit in game Data\\Units: " + n.Id + " -> " + n.UnitFullName);
+                    List<TechUnitUnlockDef> units = n.GetEffectiveUnits();
+                    if (units.Count == 0)
+                    {
+                        errors.Add("Unit node has no unit entries: " + n.Id);
+                    }
+                    else
+                    {
+                        foreach (TechUnitUnlockDef u in units)
+                        {
+                            if (catalog != null && catalog.Find(u.UnitFullName) == null)
+                                errors.Add("Missing unit in game Data\\Units: " + n.Id + " -> " + u.UnitFullName);
+                        }
+                    }
                 }
                 else if (string.Equals(n.NodeKind, "Support", StringComparison.OrdinalIgnoreCase))
                 {
-                    if (supports != null && supports.Presets.Count > 0 && supports.Find(n.SupportPreset) == null)
-                        errors.Add("Missing support preset in support.ini: " + n.Id + " -> " + n.SupportPreset);
+                    List<TechSupportUnlockDef> sups = n.GetEffectiveSupports();
+                    if (sups.Count == 0)
+                    {
+                        errors.Add("Support node has no support presets: " + n.Id);
+                    }
+                    else
+                    {
+                        foreach (TechSupportUnlockDef s in sups)
+                        {
+                            if (supports != null && supports.Presets.Count > 0 && supports.Find(s.SupportPreset) == null)
+                                errors.Add("Missing support preset in support.ini: " + n.Id + " -> " + s.SupportPreset);
+                        }
+                    }
                 }
             }
 
@@ -214,10 +255,13 @@ namespace ToWDynamicCampaign
                 {
                     errors.Add("StarterTechId not found: " + st);
                 }
-                else if (string.Equals(stNode.NodeKind, "Unit", StringComparison.OrdinalIgnoreCase) &&
-                         !string.IsNullOrEmpty(stNode.UnitFullName))
+                else if (string.Equals(stNode.NodeKind, "Unit", StringComparison.OrdinalIgnoreCase))
                 {
-                    starterUnitPaths.Add(UnitCatalog.NormalizeFullName(stNode.UnitFullName));
+                    foreach (TechUnitUnlockDef u in stNode.GetEffectiveUnits())
+                    {
+                        if (!string.IsNullOrEmpty(u.UnitFullName))
+                            starterUnitPaths.Add(UnitCatalog.NormalizeFullName(u.UnitFullName));
+                    }
                 }
             }
 
@@ -387,7 +431,17 @@ namespace ToWDynamicCampaign
             t.Add(SupportNode("rus_sup_120m", "战外 120mm 重迫击炮", 2, 0, "Art_120mm_mod_1941_HE_6units", 5, 40, "高威力曲射压制敌军阵地", "rus_sup_82m"));
             t.Add(SupportNode("rus_sup_122h", "122mm 师属炮群齐射", 3, 0, "Art_Support_Rus_122mm_M_30_HE_8units_5calls", 7, 55, "大范围毁灭性炮火准备", "rus_sup_120m"));
             t.Add(SupportNode("rus_sup_bm13", "BM-13 喀秋莎火箭炮齐射", 4, 0, "Art_Support_132mm_BM_13", 10, 70, "饱和面积轰炸，瓦解敌军冲锋集群", "rus_sup_122h"));
-            t.Add(SupportNode("rus_sup_il2", "IL-2 强击机对地支援", 4, 1, "BattlePlane_Rus_Il_2_1941_late_8xRS_132_40xAO_10_2units", 11, 80, "低空火箭弹与反坦克集束炸弹打击", "rus_sup_122h"));
+            TechNodeDef il2Node = SupportNode("rus_sup_il2", "IL-2 强击机对地支援", 4, 1, "BattlePlane_Rus_Il_2_1943_6xFAB_100_2units", 12, 95, "2架 IL-2（6×FAB-100 / AO-2.5 / PTAB-2.5 / NS-37）。", "rus_sup_122h");
+            il2Node.UnlockedSupports.Add(new TechSupportUnlockDef { SupportPreset = "BattlePlane_Rus_Il_2_1943_6xFAB_100_2units", NameZh = "IL-2 (1943) 6×FAB-100", ApCost = 95 });
+            il2Node.UnlockedSupports.Add(new TechSupportUnlockDef { SupportPreset = "BattlePlane_Rus_Il_2_1943_4xRS_132_160xAO_2_5_2units", NameZh = "IL-2 (1943) AO-2.5 杀伤集束", ApCost = 90 });
+            il2Node.UnlockedSupports.Add(new TechSupportUnlockDef { SupportPreset = "BattlePlane_Rus_Il_2_1943_4xRS_132_192xPTAB_2_5_2units", NameZh = "IL-2 (1943) PTAB 反坦集束", ApCost = 115 });
+            il2Node.UnlockedSupports.Add(new TechSupportUnlockDef { SupportPreset = "BattlePlane_Rus_Il_2_NS_37_4xFAB_50_2units", NameZh = "IL-2 (NS-37) 37mm 反坦炮", ApCost = 120 });
+            t.Add(il2Node);
+
+            TechNodeDef pe2Node = SupportNode("rus_sup_pe2", "Pe-2 轰炸机支援", 5, 1, "Bomber_Rus_Pe_2_10xFAB_100_4units", 14, 110, "4架 Pe-2（水平轰炸 10×FAB-100 / 俯冲轰炸 4×FAB-250）。", "rus_sup_il2");
+            pe2Node.UnlockedSupports.Add(new TechSupportUnlockDef { SupportPreset = "Bomber_Rus_Pe_2_10xFAB_100_4units", NameZh = "Pe-2 水平轰炸 (10×FAB-100)", ApCost = 110 });
+            pe2Node.UnlockedSupports.Add(new TechSupportUnlockDef { SupportPreset = "DiveBomber_Rus_Pe_2_4xFAB_250_4units", NameZh = "Pe-2 俯冲轰炸 (4×FAB-250)", ApCost = 140 });
+            t.Add(pe2Node);
 
             // Line 7: Command Structure / Deployment Cap Upgrades (Phase 2 T2.1.5)
             t.Add(CommandNode("rus_cmd_1", "指挥编制 I：加强连", 2, 0, 5, 15, 6, "单场指挥点 +15 CP，最大出战单位 +6"));
@@ -577,15 +631,29 @@ namespace ToWDynamicCampaign
                 { "kursk_map_10_rus", "卡利诺夫卡高地", "河谷高地", "map_10" },
                 { "Kursk_MP_MAP_01",  "普罗霍罗夫卡东原", "装甲决战", "map_01" },
                 { "Kursk_MP_MAP_02",  "别尔哥罗德前哨", "林地村落", "map_02" },
-                { "Kursk_MP_MAP_03",  "普肖尔河渡口", "渡口争夺", "map_03" }
+                { "Kursk_MP_MAP_03",  "普肖尔河渡口", "渡口争夺", "map_03" },
+                { "Kursk_Map_05_rus", "亚科夫列沃反击战", "公路", "clear" },
+                { "Kursk_Map_07_Rus", "韦尔霍佩尼耶高地", "丘陵", "clear" },
+                { "kursk_map_08_ger", "韦尔霍佩尼耶西线", "村镇", "clear" },
+                { "Kursk_MP_MAP_04",  "奥博扬外围田野", "平原", "clear" },
+                { "Kursk_MP_MAP_05",  "普肖尔河畔林地", "林地", "clear" },
+                { "WinterMap_01",     "冬战：雪原村庄", "雪原", "snow" },
+                { "WinterMap_02",     "冬战：冰封河谷", "雪地河谷", "snow" },
+                { "WinterMap_03",     "冬战：针叶林线", "雪林", "snow" },
+                { "WinterMap_04",     "冬战：风雪高地", "雪地丘陵", "snow" },
+                { "WinterMap_05",     "冬战：雪域铁路", "雪原村镇", "snow" },
+                { "WW2_Mokra",        "莫克拉森林", "林地", "clear" }
             };
 
             for (int i = 0; i < rawMaps.GetLength(0); i++)
             {
+                string id = rawMaps[i, 0];
+                bool preserveCase = id.StartsWith("WinterMap_", StringComparison.OrdinalIgnoreCase) ||
+                                    id.StartsWith("WW2_", StringComparison.OrdinalIgnoreCase);
                 MapEntryDef m = new MapEntryDef();
-                m.Id = rawMaps[i, 0];
-                m.GeneratorFolder = rawMaps[i, 0];
-                m.MapName = rawMaps[i, 0].ToLowerInvariant();
+                m.Id = id;
+                m.GeneratorFolder = id;
+                m.MapName = preserveCase ? id : id.ToLowerInvariant();
                 m.NameZh = rawMaps[i, 1];
                 m.TerrainTag = rawMaps[i, 2];
                 m.WeatherDefault = rawMaps[i, 3];
@@ -593,6 +661,56 @@ namespace ToWDynamicCampaign
                 m.HasDefend = true;
                 th.Maps.Add(m);
             }
+            return th;
+        }
+
+        public static List<MapEntryDef> BuildDefaultWesternFrontMaps()
+        {
+            string[,] rawMaps = new string[,]
+            {
+                { "Caen_01_Cheux",         "卡昂：舍村",         "诺曼底村镇", "map_06" },
+                { "Caen_02_Mondrainville", "卡昂：蒙德兰维尔",   "诺曼底农田", "map_04" },
+                { "Caen_04_Tourmauville",  "卡昂：图尔莫维尔",   "河谷渡口",   "map_04" },
+                { "Caen_05_Hill112",       "卡昂：112高地",      "高地丘陵",   "default" },
+                { "Caen_06_Cuv",           "卡昂：屈韦尔维尔",   "诺曼底村镇", "map_04" },
+                { "Caen_07_Cagny",         "卡昂：卡尼",         "开阔田野",   "map_04" },
+                { "Caen_08_Four",          "卡昂：富尔",         "丘陵村镇",   "map_04" },
+                { "Caen_09_Brass",         "卡昂：布拉",         "诺曼底农田", "map_04" },
+                { "L001_VillersBocage",    "诺曼底：维莱博卡日", "树篱城镇",   "map_01" },
+                { "L002_Tilly",            "诺曼底：蒂利",       "树篱村镇",   "map_01" },
+                { "L003_Otto",             "诺曼底：奥托高地",   "树篱丘陵",   "map_05" },
+                { "L004_TillySurSer",      "诺曼底：蒂利叙尔瑟勒", "树篱村镇", "map_01" },
+                { "L005_Odon",             "诺曼底：奥东河",     "河谷树篱",   "map_01" },
+                { "L006_LeDesert",         "诺曼底：勒德塞尔",   "雨夜树篱",   "rain" },
+                { "L007_TotVir",           "诺曼底：图瓦维尔",   "树篱林地",   "map_10" },
+                { "L008_Perie",            "诺曼底：佩里耶",     "雨战村镇",   "rain" },
+                { "WW2_Falaise",           "诺曼底：法莱斯",     "丘陵农田",   "map_01" },
+                { "WW2_Montherme",         "法国：蒙泰尔梅",     "河谷山地",   "map_01" }
+            };
+
+            List<MapEntryDef> list = new List<MapEntryDef>();
+            for (int i = 0; i < rawMaps.GetLength(0); i++)
+            {
+                MapEntryDef m = new MapEntryDef();
+                m.Id = rawMaps[i, 0];
+                m.GeneratorFolder = rawMaps[i, 0];
+                m.MapName = rawMaps[i, 0];
+                m.NameZh = rawMaps[i, 1];
+                m.TerrainTag = rawMaps[i, 2];
+                m.WeatherDefault = rawMaps[i, 3];
+                m.HasAttack = true;
+                m.HasDefend = true;
+                list.Add(m);
+            }
+            return list;
+        }
+
+        public static TheaterConfig BuildDefaultAllEuropeTheater()
+        {
+            TheaterConfig th = BuildDefaultEasternFrontTheater();
+            th.Id = "all_europe";
+            th.NameZh = "全欧战场：东线与西线会战 (1941-1945)";
+            th.Maps.AddRange(BuildDefaultWesternFrontMaps());
             return th;
         }
     }

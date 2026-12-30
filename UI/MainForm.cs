@@ -191,6 +191,7 @@ namespace ToWDynamicCampaign
             _rosterTab.DismissSelectedRequested += OnDismissSelected;
             _rosterTab.OpenCrewDetailRequested += OnOpenCrewDetail;
             _rosterTab.OpenCrewTransferRequested += OnOpenCrewTransfer;
+            _rosterTab.EditVehicleNumberRequested += OnEditVehicleNumber;
             _rosterTab.LoadSupportRequested += OnLoadSupportCharge;
         }
 
@@ -234,7 +235,17 @@ namespace ToWDynamicCampaign
             TheaterConfig th = FactionData.LoadTheater(_dataRoot, st.TheaterId);
             _engine = new CampaignEngine(_catalog, pFac, eFac, th);
             _engine.SyncRosterCosts(_state);
-            if (AiDirector.EnsureEnemyTechInitialized(_state, _engine.EnemyFaction, _catalog))
+            bool jobsFixed = false;
+            if (_state.Roster != null)
+            {
+                foreach (RosterUnit u in _state.Roster)
+                {
+                    if (CrewTransferService.BackfillMissingCrewJobs(u, _catalog))
+                        jobsFixed = true;
+                }
+            }
+            bool supSynced = _engine.SyncUnlockedSupportSlots(_state);
+            if (AiDirector.EnsureEnemyTechInitialized(_state, _engine.EnemyFaction, _catalog) || jobsFixed || supSynced)
                 _store.Save(_state, false);
             _previewEnemy = _engine.BuildEnemyForce(_state);
             RefreshAllUi();
@@ -262,7 +273,7 @@ namespace ToWDynamicCampaign
             _dailyTab.Bind(_state, _engine, _previewEnemy, usedCp, capCp, usedUnits, capUnits, isGameRunning);
             _techTab.Bind(_state, _engine);
             _rosterTab.Bind(_state, _engine, _catalog, usedCp, capCp, usedUnits, capUnits);
-            _historyTab.Bind(_state);
+            _historyTab.Bind(_state, _store, _gameRoot);
         }
 
         // --- Campaign Header Handlers ---
@@ -283,9 +294,10 @@ namespace ToWDynamicCampaign
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 UnitCatalog cat = UnitCatalog.Load(_gameRoot, dlg.OverlayModName);
                 FactionConfig pFac = FactionData.LoadFaction(_dataRoot, dlg.PlayerFactionId);
-                TheaterConfig th = FactionData.LoadTheater(_dataRoot, "eastern_front");
+                string theaterId = dlg.TheaterId;
+                TheaterConfig th = FactionData.LoadTheater(_dataRoot, theaterId);
                 CampaignState st = CampaignEngine.CreateNewCampaign(
-                    dlg.CampaignName, "eastern_front", dlg.PlayerFactionId, dlg.EnemyFactionId,
+                    dlg.CampaignName, theaterId, dlg.PlayerFactionId, dlg.EnemyFactionId,
                     dlg.Difficulty, dlg.OverlayModName, cat, pFac, th, _gameRoot);
                 _store.Save(st, true);
                 LoadCampaignListAndActivate(st.CampaignId);
@@ -569,7 +581,7 @@ namespace ToWDynamicCampaign
         {
             if (e == null || e.Node == null || _state == null || _engine == null) return;
             string msg;
-            if (_engine.BuyUnit(_state, e.Node, out msg))
+            if (_engine.BuyUnit(_state, e.Node, e.UnitEntry, out msg))
             {
                 _store.Save(_state, false);
                 RefreshAllUi();
@@ -676,6 +688,127 @@ namespace ToWDynamicCampaign
                 _store.Save(_state, false);
                 RefreshAllUi();
                 SetStatus(Loc.F("ui.main.status_dismissed", u.DisplayName, refundRp, refundMp));
+            }
+        }
+
+        private void OnEditVehicleNumber(object sender, EventArgs e)
+        {
+            RosterUnit u = _rosterTab.SelectedUnit;
+            if (u == null || !BattleResultSync.IsVehicleUnit(u.Classification, u.FullName)) return;
+
+            string dispName = Loc.LocalizedDisplayName(u.DisplayName);
+            using (Form dlg = new Form())
+            {
+                dlg.Text = Loc.F("ui.roster.veh_num_dlg_title", dispName, u.Id);
+                dlg.FormBorderStyle = FormBorderStyle.FixedDialog;
+                dlg.StartPosition = FormStartPosition.CenterParent;
+                dlg.MaximizeBox = false;
+                dlg.MinimizeBox = false;
+                dlg.ClientSize = new Size(400, 146);
+                dlg.Font = UiTheme.CreateFont(9f);
+
+                Label lbl = new Label
+                {
+                    Text = Loc.T("ui.roster.veh_num_dlg_prompt"),
+                    Left = 14,
+                    Top = 14,
+                    Width = 372,
+                    Height = 36
+                };
+                TextBox txt = new TextBox
+                {
+                    Left = 14,
+                    Top = 54,
+                    Width = 372,
+                    MaxLength = 7,
+                    Text = u.TacticalNumber ?? string.Empty
+                };
+
+                Button btnOk = UiTheme.MakeFlatButton(Loc.T("common.ok"), 84, 30, UiTheme.AccentGreen);
+                btnOk.Left = 114;
+                btnOk.Top = 98;
+                Button btnClear = UiTheme.MakeFlatButton(Loc.T("ui.roster.veh_num_dlg_clear"), 96, 30, UiTheme.AccentAmber);
+                btnClear.Left = 204;
+                btnClear.Top = 98;
+                Button btnCancel = UiTheme.MakeFlatButton(Loc.T("common.cancel"), 80, 30, UiTheme.AccentSlate);
+                btnCancel.Left = 306;
+                btnCancel.Top = 98;
+                btnCancel.DialogResult = DialogResult.Cancel;
+
+                bool cleared = false;
+                btnClear.Click += delegate
+                {
+                    cleared = true;
+                    dlg.DialogResult = DialogResult.OK;
+                    dlg.Close();
+                };
+                btnOk.Click += delegate
+                {
+                    string raw = txt.Text.Trim();
+                    if (raw.Length > 0)
+                    {
+                        bool allDigits = true;
+                        for (int ci = 0; ci < raw.Length; ci++)
+                        {
+                            if (raw[ci] < '0' || raw[ci] > '9') { allDigits = false; break; }
+                        }
+                        int parsed;
+                        if (!allDigits || !int.TryParse(raw, out parsed) || parsed < 0 || parsed > 9999999)
+                        {
+                            MessageBox.Show(dlg, Loc.T("ui.roster.veh_num_dlg_invalid"), dlg.Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            txt.Focus();
+                            txt.SelectAll();
+                            return;
+                        }
+                    }
+                    dlg.DialogResult = DialogResult.OK;
+                    dlg.Close();
+                };
+
+                dlg.Controls.AddRange(new Control[] { lbl, txt, btnOk, btnClear, btnCancel });
+                dlg.AcceptButton = btnOk;
+                dlg.CancelButton = btnCancel;
+                dlg.Shown += delegate { txt.Focus(); txt.SelectAll(); };
+
+                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+
+                string nextRaw = cleared ? string.Empty : txt.Text.Trim();
+                if (nextRaw.Length == 0)
+                {
+                    u.TacticalNumber = string.Empty;
+                    u.PaintNumbers = new List<VehiclePaintNumber>();
+                    _store.Save(_state, false);
+                    _rosterTab.UpdateSingleUnitRow(u);
+                    SetStatus(Loc.F("ui.main.status_veh_number_cleared", dispName, u.Id));
+                }
+                else
+                {
+                    int numVal = int.Parse(nextRaw);
+                    u.TacticalNumber = nextRaw;
+                    if (u.PaintNumbers == null) u.PaintNumbers = new List<VehiclePaintNumber>();
+                    int idx = -1;
+                    for (int i = 0; i < u.PaintNumbers.Count; i++)
+                    {
+                        if (string.Equals(u.PaintNumbers[i].Name, "big", StringComparison.OrdinalIgnoreCase))
+                        {
+                            idx = i;
+                            break;
+                        }
+                    }
+                    if (idx < 0 && u.PaintNumbers.Count > 0) idx = 0;
+                    if (idx >= 0)
+                    {
+                        u.PaintNumbers[idx].Number = numVal;
+                    }
+                    else
+                    {
+                        string slotName = MissionAssembler.ResolvePrimaryDigitsSlotName(_gameRoot, _state.OverlayModName, u.FullName);
+                        u.PaintNumbers.Add(new VehiclePaintNumber { Name = slotName, Number = numVal });
+                    }
+                    _store.Save(_state, false);
+                    _rosterTab.UpdateSingleUnitRow(u);
+                    SetStatus(Loc.F("ui.main.status_veh_number_set", dispName, u.Id, nextRaw));
+                }
             }
         }
 

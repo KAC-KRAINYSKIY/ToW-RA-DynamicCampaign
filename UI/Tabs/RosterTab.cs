@@ -44,6 +44,7 @@ namespace ToWDynamicCampaign
         public event EventHandler DismissSelectedRequested;
         public event EventHandler OpenCrewDetailRequested;
         public event EventHandler OpenCrewTransferRequested;
+        public event EventHandler EditVehicleNumberRequested;
         public event EventHandler<SupportSlotEventArgs> LoadSupportRequested;
 
         public sealed class SupportSlotEventArgs : EventArgs
@@ -161,6 +162,7 @@ namespace ToWDynamicCampaign
             _gridRoster.AllowUserToDeleteRows = false;
             _gridRoster.AllowUserToResizeRows = false;
             _gridRoster.RowHeadersVisible = false;
+            _gridRoster.ShowCellToolTips = true;
             _gridRoster.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             _gridRoster.MultiSelect = false;
             _gridRoster.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
@@ -172,7 +174,17 @@ namespace ToWDynamicCampaign
             _gridRoster.CellValueChanged += OnRosterCellValueChanged;
             _gridRoster.CellDoubleClick += delegate(object s, DataGridViewCellEventArgs e)
             {
-                if (e.RowIndex >= 0 && e.ColumnIndex > 0 && OpenCrewDetailRequested != null)
+                if (e.RowIndex < 0 || e.ColumnIndex <= 0) return;
+                RosterUnit clicked = _gridRoster.Rows[e.RowIndex].Tag as RosterUnit;
+                DataGridViewColumn nameCol = _gridRoster.Columns["Name"];
+                if (nameCol != null && e.ColumnIndex == nameCol.Index && clicked != null &&
+                    BattleResultSync.IsVehicleUnit(clicked.Classification, clicked.FullName) &&
+                    EditVehicleNumberRequested != null)
+                {
+                    EditVehicleNumberRequested(this, EventArgs.Empty);
+                    return;
+                }
+                if (OpenCrewDetailRequested != null)
                     OpenCrewDetailRequested(this, EventArgs.Empty);
             };
 
@@ -247,7 +259,8 @@ namespace ToWDynamicCampaign
 
         private void RefreshShopList()
         {
-            string prevNodeId = (_lstShop.SelectedItem as ShopItem) != null ? ((ShopItem)_lstShop.SelectedItem).Node.Id : null;
+            ShopItem prevSel = _lstShop.SelectedItem as ShopItem;
+            string prevKey = prevSel != null ? prevSel.SelectionKey : null;
             int prevTop = _lstShop.TopIndex;
 
             _lstShop.BeginUpdate();
@@ -260,34 +273,38 @@ namespace ToWDynamicCampaign
                 bool isAll = string.IsNullOrEmpty(filter);
 
                 int restoreIdx = -1;
-                List<TechNodeDef> shopNodes = new List<TechNodeDef>();
+                List<ShopItem> shopItems = new List<ShopItem>();
                 foreach (TechNodeDef n in _engine.PlayerFaction.TechTree)
                 {
                     if (!string.Equals(n.NodeKind, "Unit", StringComparison.OrdinalIgnoreCase)) continue;
                     if (!_engine.IsTechUnlocked(_state, n.Id)) continue;
-                    if (!isAll)
+                    foreach (TechUnitUnlockDef ud in n.GetEffectiveUnits())
                     {
-                        UnitCatalogEntry uInfo = _catalog != null ? _catalog.Find(n.UnitFullName) : null;
-                        if (uInfo == null || !string.Equals(uInfo.Classification, filter, StringComparison.OrdinalIgnoreCase))
-                            continue;
+                        if (!isAll)
+                        {
+                            UnitCatalogEntry uInfo = _catalog != null ? _catalog.Find(ud.UnitFullName) : null;
+                            if (uInfo == null || !string.Equals(uInfo.Classification, filter, StringComparison.OrdinalIgnoreCase))
+                                continue;
+                        }
+                        int rpCost = ud.MpCost > 0 ? ud.MpCost : n.MpCost;
+                        int mpCost = _engine.GetRecruitManpowerCost(n, ud);
+                        string disp = Loc.TechUnitDisplayName(n, ud, _catalog);
+                        shopItems.Add(new ShopItem(n, ud, rpCost, mpCost, disp));
                     }
-                    shopNodes.Add(n);
                 }
-                shopNodes.Sort(delegate(TechNodeDef a, TechNodeDef b)
+                shopItems.Sort(delegate(ShopItem a, ShopItem b)
                 {
-                    int oa = CampaignEngine.GetNodeCategorySortOrder(a, _catalog);
-                    int ob = CampaignEngine.GetNodeCategorySortOrder(b, _catalog);
+                    int oa = CampaignEngine.GetUnitEntryCategorySortOrder(a.Node, a.UnitEntry, _catalog);
+                    int ob = CampaignEngine.GetUnitEntryCategorySortOrder(b.Node, b.UnitEntry, _catalog);
                     if (oa != ob) return oa.CompareTo(ob);
-                    int costCmp = a.MpCost.CompareTo(b.MpCost);
+                    int costCmp = a.RpCost.CompareTo(b.RpCost);
                     if (costCmp != 0) return costCmp;
-                    return string.Compare(a.NameZh ?? string.Empty, b.NameZh ?? string.Empty, StringComparison.OrdinalIgnoreCase);
+                    return string.Compare(a.DisplayName ?? string.Empty, b.DisplayName ?? string.Empty, StringComparison.OrdinalIgnoreCase);
                 });
-                foreach (TechNodeDef n in shopNodes)
+                foreach (ShopItem si in shopItems)
                 {
-                    int mpCost = _engine.GetRecruitManpowerCost(n);
-                    string disp = Loc.TechNodeDisplayName(n, _catalog);
-                    int addedIdx = _lstShop.Items.Add(new ShopItem(n, mpCost, disp));
-                    if (prevNodeId != null && string.Equals(n.Id, prevNodeId, StringComparison.OrdinalIgnoreCase))
+                    int addedIdx = _lstShop.Items.Add(si);
+                    if (prevKey != null && string.Equals(si.SelectionKey, prevKey, StringComparison.OrdinalIgnoreCase))
                         restoreIdx = addedIdx;
                 }
                 if (restoreIdx >= 0) _lstShop.SelectedIndex = restoreIdx;
@@ -436,6 +453,16 @@ namespace ToWDynamicCampaign
             row.Cells["Deploy"].Value = u.Deployed && u.Status == "Active";
             row.Cells["Id"].Value = u.Id;
             row.Cells["Name"].Value = Loc.LocalizedDisplayName(u.DisplayName);
+            if (BattleResultSync.IsVehicleUnit(u.Classification, u.FullName))
+            {
+                row.Cells["Name"].ToolTipText = !string.IsNullOrEmpty(u.TacticalNumber)
+                    ? Loc.F("ui.roster.veh_number_tooltip", u.TacticalNumber)
+                    : Loc.T("ui.roster.veh_number_unset_tooltip");
+            }
+            else
+            {
+                row.Cells["Name"].ToolTipText = string.Empty;
+            }
             row.Cells["Status"].Value = statusText;
             row.Cells["Crew"].Value = string.Format("{0}/{1}", u.CurrentCrew, u.MaxCrew);
             if (_engine != null && u.CurrentCrew < u.MaxCrew)
@@ -504,7 +531,7 @@ namespace ToWDynamicCampaign
         {
             ShopItem item = _lstShop.SelectedItem as ShopItem;
             if (item != null && BuyUnitRequested != null)
-                BuyUnitRequested(this, new TechNodeEventArgs(item.Node));
+                BuyUnitRequested(this, new TechNodeEventArgs(item.Node, item.UnitEntry));
         }
 
         private void RaiseLoadSupport(object sender, EventArgs e)
@@ -535,17 +562,25 @@ namespace ToWDynamicCampaign
         private sealed class ShopItem
         {
             public readonly TechNodeDef Node;
+            public readonly TechUnitUnlockDef UnitEntry;
+            public readonly int RpCost;
             public readonly int MpCost;
             public readonly string DisplayName;
-            public ShopItem(TechNodeDef node, int mpCost, string displayName)
+            public string SelectionKey
+            {
+                get { return (Node != null ? Node.Id : "") + "|" + (UnitEntry != null ? UnitEntry.UnitFullName : ""); }
+            }
+            public ShopItem(TechNodeDef node, TechUnitUnlockDef unitEntry, int rpCost, int mpCost, string displayName)
             {
                 Node = node;
+                UnitEntry = unitEntry;
+                RpCost = rpCost;
                 MpCost = mpCost;
                 DisplayName = displayName;
             }
             public override string ToString()
             {
-                return string.Format("[{0} RP · {1} MP] {2}", Node.MpCost, MpCost, DisplayName);
+                return string.Format("[{0} RP · {1} MP] {2}", RpCost, MpCost, DisplayName);
             }
         }
 

@@ -152,23 +152,27 @@ namespace ToWDynamicCampaign
                     if (!string.IsNullOrEmpty(tid)) unlockedSet.Add(tid);
             }
 
-            List<TechNodeDef> infPool = new List<TechNodeDef>();
-            List<TechNodeDef> atPool = new List<TechNodeDef>();
-            List<TechNodeDef> armorPool = new List<TechNodeDef>();
+            List<AiCandidate> infPool = new List<AiCandidate>();
+            List<AiCandidate> atPool = new List<AiCandidate>();
+            List<AiCandidate> armorPool = new List<AiCandidate>();
 
             foreach (TechNodeDef n in enemyFaction.TechTree)
             {
                 if (!string.Equals(n.NodeKind, "Unit", StringComparison.OrdinalIgnoreCase)) continue;
                 if (!unlockedSet.Contains(n.Id)) continue;
-                // When AI is attacking, exclude towed AT guns (incl. 88mm Flak AT), towed AA guns, and heavy MGs from all pools
-                // (motorized_AA_gun self-propelled AA vehicles ARE allowed in attacking AI columns)
-                if (aiAttacking && (HasUnitTag(n, "AT_gun") || HasUnitTag(n, "tow_AA_gun") || HasUnitTag(n, "MG")))
-                    continue;
+                foreach (TechUnitUnlockDef u in n.GetEffectiveUnits())
+                {
+                    AiCandidate cand = new AiCandidate { Node = n, Unit = u };
+                    // When AI is attacking, exclude towed AT guns (incl. 88mm Flak AT), towed AA guns, and heavy MGs from all pools
+                    // (motorized_AA_gun self-propelled AA vehicles ARE allowed in attacking AI columns)
+                    if (aiAttacking && (HasCandTag(cand, "AT_gun") || HasCandTag(cand, "tow_AA_gun") || HasCandTag(cand, "MG")))
+                        continue;
 
-                AiBranch branch = ClassifyBranch(n, units);
-                if (branch == AiBranch.Infantry) infPool.Add(n);
-                else if (branch == AiBranch.AtArtillery) atPool.Add(n);
-                else armorPool.Add(n);
+                    AiBranch branch = ClassifyCandidateBranch(cand, units);
+                    if (branch == AiBranch.Infantry) infPool.Add(cand);
+                    else if (branch == AiBranch.AtArtillery) atPool.Add(cand);
+                    else armorPool.Add(cand);
+                }
             }
 
             Random rng = new Random(st.RandomSeed ^ (st.CurrentDay * 3571) ^ 0x5A5A);
@@ -363,28 +367,54 @@ namespace ToWDynamicCampaign
             return frontier[frontier.Count - 1];
         }
 
+        private struct AiCandidate
+        {
+            public TechNodeDef Node;
+            public TechUnitUnlockDef Unit;
+            public int Cost { get { return (Unit != null && Unit.MpCost > 0) ? Unit.MpCost : Node.MpCost; } }
+            public int Tier { get { return Node.Tier; } }
+        }
+
+        private static bool HasCandTag(AiCandidate cand, string tag)
+        {
+            if (cand.Unit != null && cand.Unit.Tags != null && cand.Unit.Tags.Count > 0)
+            {
+                foreach (string t in cand.Unit.Tags)
+                    if (string.Equals(t, tag, StringComparison.OrdinalIgnoreCase)) return true;
+                return false;
+            }
+            return HasUnitTag(cand.Node, tag);
+        }
+
         private static AiBranch ClassifyBranch(TechNodeDef n, UnitCatalog units)
         {
-            UnitCatalogEntry info = units != null ? units.Find(n.UnitFullName) : null;
+            List<TechUnitUnlockDef> eff = n.GetEffectiveUnits();
+            return ClassifyCandidateBranch(new AiCandidate { Node = n, Unit = eff.Count > 0 ? eff[0] : null }, units);
+        }
+
+        private static AiBranch ClassifyCandidateBranch(AiCandidate cand, UnitCatalog units)
+        {
+            string unitPath = cand.Unit != null ? cand.Unit.UnitFullName : cand.Node.UnitFullName;
+            UnitCatalogEntry info = units != null ? units.Find(unitPath) : null;
             string cls = info != null ? info.Classification : string.Empty;
             if (string.Equals(cls, "detachment", StringComparison.OrdinalIgnoreCase) ||
                 string.Equals(cls, "human", StringComparison.OrdinalIgnoreCase))
             {
                 return AiBranch.Infantry;
             }
-            if (HasUnitTag(n, "motorized_AA_gun"))
+            if (HasCandTag(cand, "motorized_AA_gun"))
             {
                 return AiBranch.Armor;
             }
-            if (HasUnitTag(n, "Artillery") ||
-                HasUnitTag(n, "AT_gun") ||
-                HasUnitTag(n, "tow_AA_gun") ||
-                HasUnitTag(n, "AA_gun") ||
-                HasUnitTag(n, "MG") ||
+            if (HasCandTag(cand, "Artillery") ||
+                HasCandTag(cand, "AT_gun") ||
+                HasCandTag(cand, "tow_AA_gun") ||
+                HasCandTag(cand, "AA_gun") ||
+                HasCandTag(cand, "MG") ||
                 string.Equals(cls, "artillery", StringComparison.OrdinalIgnoreCase) ||
                 string.Equals(cls, "howitzer", StringComparison.OrdinalIgnoreCase) ||
                 string.Equals(cls, "mortar", StringComparison.OrdinalIgnoreCase) ||
-                (string.Equals(cls, "flak", StringComparison.OrdinalIgnoreCase) && !CampaignEngine.IsMotorizedAaPath(n.UnitFullName)) ||
+                (string.Equals(cls, "flak", StringComparison.OrdinalIgnoreCase) && !CampaignEngine.IsMotorizedAaPath(unitPath)) ||
                 string.Equals(cls, "hmg", StringComparison.OrdinalIgnoreCase))
             {
                 return AiBranch.AtArtillery;
@@ -410,12 +440,15 @@ namespace ToWDynamicCampaign
             return false;
         }
 
-        private static string RollCrewLevel(Random rng, double expProg, TechNodeDef node)
+        private static string RollCrewLevel(Random rng, double expProg, AiCandidate cand)
         {
             double bonus = 0.0;
-            if (node != null && node.Tags != null)
+            List<string> tags = (cand.Unit != null && cand.Unit.Tags != null && cand.Unit.Tags.Count > 0)
+                ? cand.Unit.Tags
+                : (cand.Node != null ? cand.Node.Tags : null);
+            if (tags != null)
             {
-                foreach (string tag in node.Tags)
+                foreach (string tag in tags)
                 {
                     if (string.Equals(tag, "Heavy_Tank", StringComparison.OrdinalIgnoreCase) ||
                         string.Equals(tag, "SPG", StringComparison.OrdinalIgnoreCase) ||
@@ -455,7 +488,7 @@ namespace ToWDynamicCampaign
             return "elite";
         }
 
-        private static void FillPool(AiForcePlan plan, List<TechNodeDef> pool, UnitCatalog units, int budget, Random rng, double expProg, int safetyMaxCount)
+        private static void FillPool(AiForcePlan plan, List<AiCandidate> pool, UnitCatalog units, int budget, Random rng, double expProg, int safetyMaxCount)
         {
             if (pool.Count == 0 || budget <= 0) return;
             int spent = 0;
@@ -465,45 +498,46 @@ namespace ToWDynamicCampaign
             while (spent < budget && added < safetyMaxCount && attempts < 140)
             {
                 attempts++;
-                TechNodeDef pick = pool[rng.Next(pool.Count)];
+                AiCandidate pick = pool[rng.Next(pool.Count)];
 
                 // Prefer higher-tier newly researched tech-tree nodes over obsolete starter gear
                 if (pool.Count > 1 && rng.NextDouble() < 0.65)
                 {
-                    TechNodeDef pick2 = pool[rng.Next(pool.Count)];
-                    if (pick2.Tier > pick.Tier || (pick2.Tier == pick.Tier && pick2.MpCost > pick.MpCost))
+                    AiCandidate pick2 = pool[rng.Next(pool.Count)];
+                    if (pick2.Tier > pick.Tier || (pick2.Tier == pick.Tier && pick2.Cost > pick.Cost))
                     {
                         pick = pick2;
                     }
                 }
 
-                if (pick.MpCost <= 10 && cheapSpamCount >= 4 && pool.Count > 1) continue;
-                if (spent + pick.MpCost > budget + 80) continue;
+                if (pick.Cost <= 10 && cheapSpamCount >= 4 && pool.Count > 1) continue;
+                if (spent + pick.Cost > budget + 80) continue;
 
                 AddAiUnit(plan, pick, units, RollCrewLevel(rng, expProg, pick), 0);
-                spent += pick.MpCost;
+                spent += pick.Cost;
                 added++;
-                if (pick.MpCost <= 10) cheapSpamCount++;
+                if (pick.Cost <= 10) cheapSpamCount++;
             }
 
             if (added == 0 && pool.Count > 0)
             {
-                TechNodeDef cheapest = pool[0];
-                foreach (TechNodeDef n in pool)
-                    if (n.MpCost < cheapest.MpCost) cheapest = n;
-                if (cheapest.MpCost <= budget + 120)
+                AiCandidate cheapest = pool[0];
+                foreach (AiCandidate n in pool)
+                    if (n.Cost < cheapest.Cost) cheapest = n;
+                if (cheapest.Cost <= budget + 120)
                     AddAiUnit(plan, cheapest, units, RollCrewLevel(rng, expProg, cheapest), 0);
             }
         }
 
-        private static void AddAiUnit(AiForcePlan plan, TechNodeDef node, UnitCatalog units, string crewLvl, int wave)
+        private static void AddAiUnit(AiForcePlan plan, AiCandidate cand, UnitCatalog units, string crewLvl, int wave)
         {
-            UnitCatalogEntry info = units != null ? units.Find(node.UnitFullName) : null;
+            string unitPath = cand.Unit != null ? cand.Unit.UnitFullName : cand.Node.UnitFullName;
+            UnitCatalogEntry info = units != null ? units.Find(unitPath) : null;
             AiUnitSpec spec = new AiUnitSpec();
-            spec.FullName = UnitCatalog.NormalizeFullName(node.UnitFullName);
-            spec.DisplayName = node.NameZh;
+            spec.FullName = UnitCatalog.NormalizeFullName(unitPath);
+            spec.DisplayName = (cand.Unit != null && !string.IsNullOrEmpty(cand.Unit.NameZh)) ? cand.Unit.NameZh : cand.Node.NameZh;
             spec.Classification = info != null ? info.Classification : "Tanks";
-            spec.Cost = node.MpCost;
+            spec.Cost = cand.Cost;
             spec.Wave = wave;
             spec.CrewLevel = crewLvl;
             plan.Units.Add(spec);

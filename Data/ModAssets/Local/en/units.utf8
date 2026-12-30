@@ -13,6 +13,14 @@ Detachment.Rus.rus_detachment_smg_1942_02.short	SMG Squad (42.02)
 Human.Rus.Gvardiya	Soviet Guards Infantry
 Detachment.Rus.rus_detachment_guards_tankrider_1943	Guards Tank Riders (1943.11)
 Detachment.Rus.rus_detachment_guards_tankrider_1943.short	Gds. Tank Riders (43.11)
+Detachment.Rus.rus_detachment_recon_1941_04	Regimental Recon Squad (1941.04)
+Detachment.Rus.rus_detachment_recon_1941_04.short	Reg. Recon (41.04)
+Detachment.Rus.rus_detachment_recon_1942_12	Divisional Recon Squad (1942.12)
+Detachment.Rus.rus_detachment_recon_1942_12.short	Div. Recon (42.12)
+Detachment.Rus.rus_detachment_guards_rifle_1942	Guards Rifle Squad (1942.12)
+Detachment.Rus.rus_detachment_guards_rifle_1942.short	Gds. Rifle (42.12)
+Detachment.Rus.rus_detachment_guards_rifle_1945	Guards Rifle Squad (1945)
+Detachment.Rus.rus_detachment_guards_rifle_1945.short	Gds. Rifle (45)
 Detachment.Ger.ger_detachment_1941_02_01	Rifle Squad (Feb 1941)
 Detachment.Ger.ger_detachment_1941_02_01.short	Rifle Squad (41.02)
 Detachment.Ger.ger_detachment_1941_02_02	Security Squad (Feb 1941)
@@ -31,3 +39,19 @@ Detachment.Ger.ger_detachment_stosstrupp_1941	Infantry Stosstrupp (1941)
 Detachment.Ger.ger_detachment_stosstrupp_1941.short	Stosstrupp (41)
 Detachment.Ger.ger_detachment_stalingrad_1942	Stalingrad Urban Assault Squad (Oct 1942)
 Detachment.Ger.ger_detachment_stalingrad_1942.short	Stalingrad Assault (42.10)
+Artillery.Ger.47mm_PaK_36_t	4.7 cm PaK 36(t) L/43.4 (47-mm anti-tank gun)
+Artillery.Ger.47mm_PaK_36_t.short	PaK 36(t)
+Tanks.Rus.Valentine_IX_rus	Valentine IX (Mk IX, 57-mm)
+Tanks.Rus.Valentine_IX_rus.short	Valentine IX
+Artillery.Rus.37mm_M30	37mm 1-K (M1930 AT Gun)
+Artillery.Rus.37mm_M30.short	37mm 1-K
+Artillery.Rus.76mm_M1902	76.2mm M1902/30 (Divisional Gun)
+Artillery.Rus.76mm_M1902.short	76mm M1902
+Artillery.Rus.76mm_M1938	76.2mm 3-K (M1938 AA Gun)
+Artillery.Rus.76mm_M1938.short	76mm 3-K
+Artillery.Ger.50mm_KwK39_Platform	5 cm KwK 39 L/60 Platform
+Artillery.Ger.50mm_KwK39_Platform.short	5cm KwK39
+Flak.Ger.37mm_FlaK_37	3.7 cm FlaK 37 (37-mm AA Gun)
+Flak.Ger.37mm_FlaK_37.short	37mm FlaK 37
+SPG.Ger.Panzerjager_I	Panzerjager I (4.7 cm PaK(t) Sfl.)
+SPG.Ger.Panzerjager_I.short	Panzerjager I

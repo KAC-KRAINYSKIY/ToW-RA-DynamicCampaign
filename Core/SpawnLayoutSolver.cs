@@ -586,6 +586,147 @@ namespace ToWDynamicCampaign
             };
         }
 
+        public static float RectDistance(RectBounds a, RectBounds b)
+        {
+            if (a == null || b == null) return float.MaxValue;
+            float dx = Math.Max(0f, Math.Max(a.X - (b.X + b.W), b.X - (a.X + a.W)));
+            float dy = Math.Max(0f, Math.Max(a.Y - (b.Y + b.H), b.Y - (a.Y + a.H)));
+            return (float)Math.Sqrt(dx * dx + dy * dy);
+        }
+
+        public static bool EnsureSeparatedAreas(
+            ref RectBounds playerArea,
+            ref RectBounds enemyArea,
+            RectBounds activeTerritory,
+            List<PlaceholderSlot> playerSlots,
+            List<PlaceholderSlot> enemySlots,
+            float minGap)
+        {
+            if (playerArea == null || enemyArea == null || RectDistance(playerArea, enemyArea) >= minGap)
+                return false;
+
+            RectBounds origPlayer = playerArea;
+            float pSize = Math.Max(0f, playerArea.W) * Math.Max(0f, playerArea.H);
+            float eSize = Math.Max(0f, enemyArea.W) * Math.Max(0f, enemyArea.H);
+
+            if (pSize >= eSize)
+            {
+                playerArea = TrimRectAwayFrom(playerArea, enemyArea, activeTerritory, playerSlots, minGap);
+                if (RectDistance(playerArea, enemyArea) < minGap)
+                    enemyArea = TrimRectAwayFrom(enemyArea, playerArea, activeTerritory, enemySlots, minGap);
+            }
+            else
+            {
+                enemyArea = TrimRectAwayFrom(enemyArea, playerArea, activeTerritory, enemySlots, minGap);
+                if (RectDistance(playerArea, enemyArea) < minGap)
+                    playerArea = TrimRectAwayFrom(playerArea, enemyArea, activeTerritory, playerSlots, minGap);
+            }
+
+            bool playerTrimmed = !ReferenceEquals(playerArea, origPlayer) &&
+                (Math.Abs(playerArea.X - origPlayer.X) > 0.1f ||
+                 Math.Abs(playerArea.Y - origPlayer.Y) > 0.1f ||
+                 Math.Abs(playerArea.W - origPlayer.W) > 0.1f ||
+                 Math.Abs(playerArea.H - origPlayer.H) > 0.1f);
+
+            if (playerTrimmed && playerSlots != null && playerArea != null)
+            {
+                RectBounds pa = playerArea;
+                bool anyInside = false;
+                for (int i = 0; i < playerSlots.Count; i++)
+                {
+                    if (IsPointInRect(playerSlots[i].X, playerSlots[i].Y, pa)) { anyInside = true; break; }
+                }
+                if (anyInside)
+                {
+                    playerSlots.RemoveAll(delegate(PlaceholderSlot s)
+                    {
+                        return !IsPointInRect(s.X, s.Y, pa);
+                    });
+                }
+            }
+            return playerTrimmed;
+        }
+
+        private static RectBounds TrimRectAwayFrom(
+            RectBounds target,
+            RectBounds avoid,
+            RectBounds activeTerritory,
+            List<PlaceholderSlot> slots,
+            float minGap)
+        {
+            if (target == null || avoid == null || RectDistance(target, avoid) >= minGap)
+                return target;
+
+            RectBounds baseRect = IntersectRects(target, activeTerritory);
+            if (baseRect == null) baseRect = target;
+
+            RectBounds best = PickBestHalfPlaneCut(baseRect, avoid, slots, minGap);
+            if (best == null && activeTerritory != null)
+                best = PickBestHalfPlaneCut(activeTerritory, avoid, slots, minGap);
+
+            return best ?? target;
+        }
+
+        private static RectBounds PickBestHalfPlaneCut(RectBounds baseRect, RectBounds avoid, List<PlaceholderSlot> slots, float minGap)
+        {
+            float tx1 = baseRect.X;
+            float ty1 = baseRect.Y;
+            float tx2 = baseRect.X + baseRect.W;
+            float ty2 = baseRect.Y + baseRect.H;
+            float ax1 = avoid.X;
+            float ay1 = avoid.Y;
+            float ax2 = avoid.X + avoid.W;
+            float ay2 = avoid.Y + avoid.H;
+
+            RectBounds[] cands = new[]
+            {
+                new RectBounds { X = tx1, Y = ty1, W = (ax1 - minGap) - tx1, H = baseRect.H },
+                new RectBounds { X = ax2 + minGap, Y = ty1, W = tx2 - (ax2 + minGap), H = baseRect.H },
+                new RectBounds { X = tx1, Y = ty1, W = baseRect.W, H = (ay1 - minGap) - ty1 },
+                new RectBounds { X = tx1, Y = ay2 + minGap, W = baseRect.W, H = ty2 - (ay2 + minGap) }
+            };
+
+            RectBounds best = null;
+            double bestScore = -1.0;
+            for (int i = 0; i < cands.Length; i++)
+            {
+                RectBounds c = cands[i];
+                if (c.W < 120f || c.H < 120f) continue;
+                int cnt = 0;
+                if (slots != null)
+                {
+                    for (int s = 0; s < slots.Count; s++)
+                    {
+                        if (IsPointInRect(slots[s].X, slots[s].Y, c)) cnt++;
+                    }
+                }
+                double score = cnt * 1000000.0 + ((double)c.W * c.H);
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    best = c;
+                }
+            }
+            return best;
+        }
+
+        private static RectBounds IntersectRects(RectBounds a, RectBounds b)
+        {
+            if (a == null) return null;
+            if (b == null) return a;
+            float x1 = Math.Max(a.X, b.X);
+            float y1 = Math.Max(a.Y, b.Y);
+            float x2 = Math.Min(a.X + a.W, b.X + b.W);
+            float y2 = Math.Min(a.Y + a.H, b.Y + b.H);
+            if (x2 <= x1 || y2 <= y1) return null;
+            return new RectBounds { X = x1, Y = y1, W = x2 - x1, H = y2 - y1 };
+        }
+
+        private static bool IsPointInRect(float x, float y, RectBounds r)
+        {
+            return r != null && x >= r.X && x <= r.X + r.W && y >= r.Y && y <= r.Y + r.H;
+        }
+
         public static float DistanceToRect(float x, float y, RectBounds r)
         {
             if (r == null) return float.MaxValue;

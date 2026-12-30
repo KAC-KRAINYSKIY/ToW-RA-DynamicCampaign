@@ -11,6 +11,35 @@ namespace ToWDynamicCampaign
     /// </summary>
     public sealed class CampaignEngine
     {
+        public const float AviationSupportTimeoutSeconds = 180f;
+
+        public static bool IsAviationSupportPreset(string preset, ToWRearmedEditor.SupportPresetCatalog supCat)
+        {
+            if (string.IsNullOrEmpty(preset)) return false;
+            if (preset.StartsWith("Recon_", StringComparison.OrdinalIgnoreCase)) return false;
+
+            if (supCat != null)
+            {
+                ToWRearmedEditor.SupportPresetInfo info = supCat.Find(preset);
+                if (info != null && !string.IsNullOrEmpty(info.SupportType))
+                {
+                    string st = info.SupportType.Trim();
+                    if (string.Equals(st, "Attack", StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(st, "Bomber", StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(st, "Fighter", StringComparison.OrdinalIgnoreCase))
+                        return true;
+                    return false;
+                }
+            }
+
+            string p = preset.ToLowerInvariant();
+            if (p.StartsWith("battleplane_") || p.StartsWith("bomber_") ||
+                p.StartsWith("divebomber_") || p.StartsWith("fighter_"))
+                return true;
+            return p.Contains("il_2") || p.Contains("il_10") || p.Contains("pe_2") ||
+                   p.Contains("hs_129") || p.Contains("ju_87") || p.Contains("ju-87");
+        }
+
         public readonly UnitCatalog Units;
         public readonly FactionConfig PlayerFaction;
         public readonly FactionConfig EnemyFaction;
@@ -222,15 +251,43 @@ namespace ToWDynamicCampaign
             if (string.Equals(kind, "CommandCap", StringComparison.OrdinalIgnoreCase)) return 400;
 
             string cls = string.Empty;
-            if (catalog != null && !string.IsNullOrEmpty(node.UnitFullName))
+            string unitPath = (node != null) ? node.UnitFullName : string.Empty;
+            if (node != null)
             {
-                UnitCatalogEntry uInfo = catalog.Find(node.UnitFullName);
+                List<TechUnitUnlockDef> eff = node.GetEffectiveUnits();
+                if (eff.Count > 0)
+                    return GetUnitEntryCategorySortOrder(node, eff[0], catalog);
+            }
+            if (catalog != null && !string.IsNullOrEmpty(unitPath))
+            {
+                UnitCatalogEntry uInfo = catalog.Find(unitPath);
                 if (uInfo != null && !string.IsNullOrEmpty(uInfo.Classification))
                     cls = uInfo.Classification;
             }
-            if (string.IsNullOrEmpty(cls) && !string.IsNullOrEmpty(node.UnitFullName))
+            if (string.IsNullOrEmpty(cls) && !string.IsNullOrEmpty(unitPath))
             {
-                string norm = UnitCatalog.NormalizeFullName(node.UnitFullName);
+                string norm = UnitCatalog.NormalizeFullName(unitPath);
+                int slash = norm.IndexOf('/');
+                cls = slash > 0 ? norm.Substring(0, slash) : norm;
+            }
+            return GetUnitTypeSortOrder(cls);
+        }
+
+        public static int GetUnitEntryCategorySortOrder(TechNodeDef node, TechUnitUnlockDef unitDef, UnitCatalog catalog)
+        {
+            string unitPath = (unitDef != null && !string.IsNullOrEmpty(unitDef.UnitFullName))
+                ? unitDef.UnitFullName
+                : (node != null ? node.UnitFullName : string.Empty);
+            string cls = string.Empty;
+            if (catalog != null && !string.IsNullOrEmpty(unitPath))
+            {
+                UnitCatalogEntry uInfo = catalog.Find(unitPath);
+                if (uInfo != null && !string.IsNullOrEmpty(uInfo.Classification))
+                    cls = uInfo.Classification;
+            }
+            if (string.IsNullOrEmpty(cls) && !string.IsNullOrEmpty(unitPath))
+            {
+                string norm = UnitCatalog.NormalizeFullName(unitPath);
                 int slash = norm.IndexOf('/');
                 cls = slash > 0 ? norm.Substring(0, slash) : norm;
             }
@@ -271,10 +328,15 @@ namespace ToWDynamicCampaign
                     foreach (TechNodeDef n in fac.TechTree)
                     {
                         if (!string.Equals(n.NodeKind, "Unit", StringComparison.OrdinalIgnoreCase)) continue;
-                        if (string.Equals(UnitCatalog.NormalizeFullName(n.UnitFullName), norm, StringComparison.OrdinalIgnoreCase))
+                        foreach (TechUnitUnlockDef u in n.GetEffectiveUnits())
                         {
-                            if (n.Tags != null && n.Tags.Count > 0 && !string.IsNullOrEmpty(n.Tags[0]))
-                                return n.Tags[0];
+                            if (string.Equals(UnitCatalog.NormalizeFullName(u.UnitFullName), norm, StringComparison.OrdinalIgnoreCase))
+                            {
+                                if (u.Tags != null && u.Tags.Count > 0 && !string.IsNullOrEmpty(u.Tags[0]))
+                                    return u.Tags[0];
+                                if (n.Tags != null && n.Tags.Count > 0 && !string.IsNullOrEmpty(n.Tags[0]))
+                                    return n.Tags[0];
+                            }
                         }
                     }
                 }
@@ -430,26 +492,123 @@ namespace ToWDynamicCampaign
 
             if (string.Equals(node.NodeKind, "Support", StringComparison.OrdinalIgnoreCase))
             {
-                bool exists = false;
-                foreach (SupportSlot s in st.Supports)
+                List<TechSupportUnlockDef> supports = node.GetEffectiveSupports();
+                foreach (TechSupportUnlockDef sd in supports)
                 {
-                    if (string.Equals(s.TechId, node.Id, StringComparison.OrdinalIgnoreCase)) { exists = true; break; }
-                }
-                if (!exists)
-                {
-                    SupportSlot slot = new SupportSlot();
-                    slot.TechId = node.Id;
-                    slot.Preset = node.SupportPreset;
-                    slot.DisplayName = node.NameZh;
-                    slot.Country = PlayerFaction.CountryCode;
-                    slot.Charges = 1; // Free starter charge upon research!
-                    slot.MaxCharges = 3;
-                    slot.ApPerCharge = Math.Max(20, node.ApCost);
-                    st.Supports.Add(slot);
+                    bool exists = false;
+                    foreach (SupportSlot s in st.Supports)
+                    {
+                        if (string.Equals(s.TechId, node.Id, StringComparison.OrdinalIgnoreCase) &&
+                            string.Equals(s.Preset, sd.SupportPreset, StringComparison.OrdinalIgnoreCase))
+                        {
+                            exists = true;
+                            break;
+                        }
+                    }
+                    if (!exists)
+                    {
+                        SupportSlot slot = new SupportSlot();
+                        slot.TechId = node.Id;
+                        slot.Preset = sd.SupportPreset;
+                        slot.DisplayName = !string.IsNullOrEmpty(sd.NameZh) ? sd.NameZh : node.NameZh;
+                        slot.Country = PlayerFaction.CountryCode;
+                        slot.Charges = 1; // Free starter charge upon research!
+                        slot.MaxCharges = 3;
+                        slot.ApPerCharge = Math.Max(20, sd.ApCost > 0 ? sd.ApCost : node.ApCost);
+                        slot.Timeout = IsAviationSupportPreset(slot.Preset, null) ? AviationSupportTimeoutSeconds : 60f;
+                        st.Supports.Add(slot);
+                    }
                 }
             }
             message = Loc.F("msg.node_researched", Loc.TechNodeDisplayName(node, Units));
             return true;
+        }
+
+        public bool SyncUnlockedSupportSlots(CampaignState st)
+        {
+            if (st == null || st.UnlockedTechIds == null) return false;
+            if (st.Supports == null) st.Supports = new List<SupportSlot>();
+            bool changed = false;
+
+            foreach (string techId in st.UnlockedTechIds)
+            {
+                TechNodeDef node;
+                if (!_playerTechById.TryGetValue(techId, out node)) continue;
+                if (!string.Equals(node.NodeKind, "Support", StringComparison.OrdinalIgnoreCase)) continue;
+
+                List<TechSupportUnlockDef> expected = node.GetEffectiveSupports();
+                if (expected.Count == 0) continue;
+
+                HashSet<string> expectedPresets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (TechSupportUnlockDef sd in expected)
+                    expectedPresets.Add(sd.SupportPreset);
+
+                int migratedCharges = 0;
+                for (int i = st.Supports.Count - 1; i >= 0; i--)
+                {
+                    SupportSlot s = st.Supports[i];
+                    if (string.Equals(s.TechId, node.Id, StringComparison.OrdinalIgnoreCase) &&
+                        !expectedPresets.Contains(s.Preset ?? string.Empty))
+                    {
+                        migratedCharges += Math.Max(0, s.Charges);
+                        st.Supports.RemoveAt(i);
+                        changed = true;
+                    }
+                }
+
+                bool appliedMigrated = false;
+                foreach (TechSupportUnlockDef sd in expected)
+                {
+                    SupportSlot existing = null;
+                    foreach (SupportSlot s in st.Supports)
+                    {
+                        if (string.Equals(s.TechId, node.Id, StringComparison.OrdinalIgnoreCase) &&
+                            string.Equals(s.Preset, sd.SupportPreset, StringComparison.OrdinalIgnoreCase))
+                        {
+                            existing = s;
+                            break;
+                        }
+                    }
+
+                    string disp = !string.IsNullOrEmpty(sd.NameZh) ? sd.NameZh : node.NameZh;
+                    int apCost = Math.Max(20, sd.ApCost > 0 ? sd.ApCost : node.ApCost);
+                    float targetTimeout = IsAviationSupportPreset(sd.SupportPreset, null) ? AviationSupportTimeoutSeconds : 60f;
+
+                    if (existing != null)
+                    {
+                        if (existing.DisplayName != disp) { existing.DisplayName = disp; changed = true; }
+                        if (existing.ApPerCharge != apCost) { existing.ApPerCharge = apCost; changed = true; }
+                        if (IsAviationSupportPreset(sd.SupportPreset, null) && existing.Timeout < AviationSupportTimeoutSeconds)
+                        {
+                            existing.Timeout = AviationSupportTimeoutSeconds;
+                            changed = true;
+                        }
+                    }
+                    else
+                    {
+                        int initCharges = 0;
+                        if (!appliedMigrated && migratedCharges > 0)
+                        {
+                            initCharges = Math.Min(3, migratedCharges);
+                            appliedMigrated = true;
+                        }
+                        SupportSlot slot = new SupportSlot
+                        {
+                            TechId = node.Id,
+                            Preset = sd.SupportPreset,
+                            DisplayName = disp,
+                            Country = PlayerFaction.CountryCode,
+                            Charges = initCharges,
+                            MaxCharges = 3,
+                            ApPerCharge = apCost,
+                            Timeout = targetTimeout
+                        };
+                        st.Supports.Add(slot);
+                        changed = true;
+                    }
+                }
+            }
+            return changed;
         }
 
         /// <summary>
@@ -512,7 +671,16 @@ namespace ToWDynamicCampaign
         public int GetRecruitManpowerCost(TechNodeDef node)
         {
             if (node == null || !string.Equals(node.NodeKind, "Unit", StringComparison.OrdinalIgnoreCase)) return 0;
-            UnitCatalogEntry info = Units != null ? Units.Find(node.UnitFullName) : null;
+            List<TechUnitUnlockDef> eff = node.GetEffectiveUnits();
+            if (eff.Count == 0) return 0;
+            return GetRecruitManpowerCost(node, eff[0]);
+        }
+
+        public int GetRecruitManpowerCost(TechNodeDef node, TechUnitUnlockDef unitDef)
+        {
+            if (node == null || !string.Equals(node.NodeKind, "Unit", StringComparison.OrdinalIgnoreCase)) return 0;
+            string path = (unitDef != null && !string.IsNullOrEmpty(unitDef.UnitFullName)) ? unitDef.UnitFullName : node.UnitFullName;
+            UnitCatalogEntry info = Units != null ? Units.Find(path) : null;
             int crew = (info != null && info.CrewSlots.Count > 0)
                 ? info.CrewSlots.Count
                 : ((info != null && info.IsDetachment) ? 9 : 4);
@@ -521,6 +689,17 @@ namespace ToWDynamicCampaign
         }
 
         public bool BuyUnit(CampaignState st, TechNodeDef node, out string message)
+        {
+            TechUnitUnlockDef first = null;
+            if (node != null)
+            {
+                List<TechUnitUnlockDef> eff = node.GetEffectiveUnits();
+                if (eff.Count > 0) first = eff[0];
+            }
+            return BuyUnit(st, node, first, out message);
+        }
+
+        public bool BuyUnit(CampaignState st, TechNodeDef node, TechUnitUnlockDef unitDef, out string message)
         {
             if (node == null || !string.Equals(node.NodeKind, "Unit", StringComparison.OrdinalIgnoreCase))
             {
@@ -532,10 +711,25 @@ namespace ToWDynamicCampaign
                 message = Loc.T("msg.node_not_researched");
                 return false;
             }
-            int mpNeed = GetRecruitManpowerCost(node);
-            if (st.Mp < node.MpCost)
+            if (unitDef == null)
             {
-                message = Loc.F("msg.mp_short", node.MpCost, st.Mp);
+                List<TechUnitUnlockDef> eff = node.GetEffectiveUnits();
+                if (eff.Count == 0)
+                {
+                    message = Loc.T("msg.node_not_unit");
+                    return false;
+                }
+                unitDef = eff[0];
+            }
+
+            string unitPath = !string.IsNullOrEmpty(unitDef.UnitFullName) ? unitDef.UnitFullName : node.UnitFullName;
+            int rpPrice = unitDef.MpCost > 0 ? unitDef.MpCost : node.MpCost;
+            int vetLvl = unitDef.InitialVeteranLevel > 0 ? unitDef.InitialVeteranLevel : node.InitialVeteranLevel;
+
+            int mpNeed = GetRecruitManpowerCost(node, unitDef);
+            if (st.Mp < rpPrice)
+            {
+                message = Loc.F("msg.mp_short", rpPrice, st.Mp);
                 return false;
             }
             if (st.Ap < mpNeed)
@@ -544,13 +738,13 @@ namespace ToWDynamicCampaign
                 return false;
             }
 
-            st.Mp -= node.MpCost;
+            st.Mp -= rpPrice;
             st.Ap -= mpNeed;
-            RosterUnit ru = CreateRosterUnit(st, node.UnitFullName, Units, false);
-            if (node.InitialVeteranLevel > ru.VeteranLevel)
-                ru.VeteranLevel = Math.Min(3, node.InitialVeteranLevel);
-            ru.DisplayName = Loc.TechNodeDisplayName(node, Units);
-            ru.BaseCost = node.MpCost;
+            RosterUnit ru = CreateRosterUnit(st, unitPath, Units, false);
+            if (vetLvl > ru.VeteranLevel)
+                ru.VeteranLevel = Math.Min(3, vetLvl);
+            ru.DisplayName = Loc.TechUnitDisplayName(node, unitDef, Units);
+            ru.BaseCost = rpPrice;
 
             int usedCp, usedUnits;
             GetCurrentDeployedUsage(st, out usedCp, out usedUnits);

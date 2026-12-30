@@ -63,6 +63,24 @@ namespace ToWDynamicCampaign
             List<string> enemyMotorizedAaGroups,
             List<string> enemyTowedFlakGroups)
         {
+            BuildTriggerIni(
+                gameRoot, state, playerAttack, dstPath, res,
+                counterAttackInfantryGroups, counterAttackArmorGroups,
+                enemyMotorizedAaGroups, enemyTowedFlakGroups, null);
+        }
+
+        public static void BuildTriggerIni(
+            string gameRoot,
+            CampaignState state,
+            bool playerAttack,
+            string dstPath,
+            MissionBuildResult res,
+            List<string> counterAttackInfantryGroups,
+            List<string> counterAttackArmorGroups,
+            List<string> enemyMotorizedAaGroups,
+            List<string> enemyTowedFlakGroups,
+            List<string> enemyHeavyGroups)
+        {
             string srcName = playerAttack ? "trigger_attack.ini" : "trigger_defend.ini";
             string srcPath = Path.Combine(Path.Combine(Path.Combine(gameRoot, "Generator"), "CAMPAIGNS"), srcName);
             string text;
@@ -76,6 +94,8 @@ namespace ToWDynamicCampaign
                 text = BuildMinimalFallbackTrigger();
             }
 
+            bool hasHeavyTelemetry = enemyHeavyGroups != null && enemyHeavyGroups.Count > 0;
+
             // Inject structured [DC_REPORT] + [DC_SUP_REM] prints at LABEL _WIN and LABEL _FAIL.
             // On victory (both Attack and Defense), trigger enemy rout toward DC_EnemyRetreatRect:
             //   - Attack victory also reveals Fog of War
@@ -84,6 +104,8 @@ namespace ToWDynamicCampaign
             string winPrint = string.Format(
                 "LABEL _WIN\r\nPRINT(\"[DC_REPORT] DAY={0} RESULT=WIN MODE={1}\")\r\n{2}",
                 state.CurrentDay, state.CurrentMode, SupportRemainingPrintBlock);
+            if (hasHeavyTelemetry)
+                winPrint += "\r\nRunTrigger(\"_DC_ReportEnemyHeavy\")";
             if (playerAttack)
                 winPrint += "\r\nChangeFogOfWar(DISABLE)";
             winPrint += "\r\nRunTrigger(\"_DC_WinRout\")";
@@ -91,6 +113,8 @@ namespace ToWDynamicCampaign
             string failPrint = string.Format(
                 "LABEL _FAIL\r\nPRINT(\"[DC_REPORT] DAY={0} RESULT=LOSE MODE={1}\")\r\n{2}",
                 state.CurrentDay, state.CurrentMode, SupportRemainingPrintBlock);
+            if (hasHeavyTelemetry)
+                failPrint += "\r\nRunTrigger(\"_DC_ReportEnemyHeavy\")";
 
             text = text.Replace("LABEL _WIN", winPrint);
             text = text.Replace("LABEL _FAIL", failPrint);
@@ -189,12 +213,16 @@ namespace ToWDynamicCampaign
             //   - ATTACK victory: reveal Fog of War; movable vehicles turn & flee (MOVE); immobilized vehicles bail out (OUT_CREW);
             //                     emplaced weapons (AT/tow_AA/MG/Artillery) abandon weapons (OUT_CREW) & flee; foot infantry flees.
             //   - DEFENSE victory: movable vehicles reverse-retreat (RETREAT); immobilized vehicles bail out (OUT_CREW);
-            //                      emplaced weapons stay in place; foot infantry & dismounted crews retreat rearward.
-            text += BuildWinRoutSection(playerAttack, enemyMotorizedAaGroups, enemyTowedFlakGroups);
+            //                      emplaced weapons stay in place without OUT_CREW or RETREAT; foot infantry & dismounted crews retreat rearward.
+            text += BuildWinRoutSection(playerAttack, enemyMotorizedAaGroups, enemyTowedFlakGroups, hasHeavyTelemetry);
+
+            if (hasHeavyTelemetry)
+                text += BuildEnemyHeavyReportSection(state.CurrentDay, enemyHeavyGroups);
 
             // Append [_DC_RetreatWatch]: calling the dedicated RECON support icon immediately triggers retreat.
             // Uses MissionWin() instead of MissionFail() so ToW:RA writes autoend_ebs_* with full kills/damage stats;
             // [DC_REPORT] RESULT=LOSE forces BattleResultSync to settle the battle strictly as a Defeat (Retreat)!
+            string retreatHeavyHook = hasHeavyTelemetry ? "   RunTrigger(\"_DC_ReportEnemyHeavy\")\r\n" : string.Empty;
             text += string.Format(
                 "\r\n\r\n[_DC_RetreatWatch]\r\n" +
                 "Delay(2000)\r\n" +
@@ -207,12 +235,13 @@ namespace ToWDynamicCampaign
                 "   SET @dc_sup_a = GetNumSupportCalls(ARMY, 1, ARTILLERY)\r\n" +
                 "   SET @dc_sup_air = GetNumSupportCalls(ARMY, 1, BATTLEPLANE, FIGHTER, BOMBER)\r\n" +
                 "   PRINT(\"[DC_SUP_REM]\", @dc_sup_m, @dc_sup_a, @dc_sup_air)\r\n" +
+                "{2}" +
                 "   MissionWin()\r\n" +
                 "   HALT\r\n" +
                 "ENDIF\r\n" +
                 "GOTO _DC_RET_LOOP\r\n" +
                 "HALT\r\n",
-                state.CurrentDay, state.CurrentMode);
+                state.CurrentDay, state.CurrentMode, retreatHeavyHook);
 
             TextFile.WriteBytesAtomic(dstPath, Cp1251.GetBytes(text));
         }
@@ -236,7 +265,8 @@ namespace ToWDynamicCampaign
         private static string BuildWinRoutSection(
             bool playerAttack,
             List<string> enemyMotorizedAaGroups,
-            List<string> enemyTowedFlakGroups)
+            List<string> enemyTowedFlakGroups,
+            bool hasHeavyTelemetry)
         {
             string vehicleMoveVerb = playerAttack ? "MOVE" : "RETREAT";
             StringBuilder sb = new StringBuilder();
@@ -314,12 +344,36 @@ namespace ToWDynamicCampaign
             sb.AppendLine("CreateGroupObject(GROUP, \"_dc_win_oldcrew\", ARMY, 2, ALL, 1000, OLD_CREW)");
             sb.AppendLine("ActionMode(GROUP, \"_dc_win_oldcrew\", SHORT_RUSH)");
             sb.AppendLine("RunCommand(GROUP, \"_dc_win_oldcrew\", RETREAT, RECT, \"DC_EnemyRetreatRect\")");
+            if (hasHeavyTelemetry)
+                sb.AppendLine("RunTrigger(\"_DC_ReportEnemyHeavy\")");
             sb.AppendLine("SET @dc_win_rem = GetNUnits(ARMY, 2, HUMAN, CREW)");
             sb.AppendLine("IF(@dc_win_rem = 0) THEN");
             sb.AppendLine("   HALT");
             sb.AppendLine("ENDIF");
             sb.AppendLine("Delay(6000)");
             sb.AppendLine("GOTO _DC_WIN_ROUT_LOOP");
+            sb.AppendLine("HALT");
+            return sb.ToString();
+        }
+
+        private static string BuildEnemyHeavyReportSection(int day, List<string> enemyHeavyGroups)
+        {
+            StringBuilder sb = new StringBuilder();
+            sb.AppendLine();
+            sb.AppendLine();
+            sb.AppendLine("[_DC_ReportEnemyHeavy]");
+            sb.AppendLine("// Report physically destroyed enemy heavy equipment groups (no NOT_EMPTY/OK_ENGINE so abandoned/immobilized hulls still count as alive)");
+            sb.AppendLine("SetWorkArmy(ARMY, 2)");
+            sb.AppendFormat("PRINT(\"[DC_HVY_BEGIN] DAY={0}\")\r\n", day);
+            for (int i = 0; i < enemyHeavyGroups.Count; i++)
+            {
+                string grp = enemyHeavyGroups[i];
+                sb.AppendFormat("SET @dc_hk = GetNUnits(GROUP, \"{0}\", ALL, AND_TANK, AND_SPG, AND_ARMOREDCAR, AND_CAR, AND_ARTILLERY, AND_HOWITZER, AND_MORTAR, AND_FLAK, AND_HMG)\r\n", grp);
+                sb.AppendLine("IF(@dc_hk = 0) THEN");
+                sb.AppendFormat("   PRINT(\"[DC_HVY_KILL] DAY={0} GRP={1}\")\r\n", day, grp);
+                sb.AppendLine("ENDIF");
+            }
+            sb.AppendFormat("PRINT(\"[DC_HVY_END] DAY={0}\")\r\n", day);
             sb.AppendLine("HALT");
             return sb.ToString();
         }

@@ -18,6 +18,8 @@ namespace ToWDynamicCampaign
         private readonly DataGridView _gridAces;
         private readonly SplitContainer _split;
         private CampaignState _lastState;
+        private CampaignStateStore _lastStore;
+        private string _lastGameRoot = string.Empty;
         private bool _showSummaryDetails;
         private bool _splitterInitialized;
 
@@ -83,6 +85,8 @@ namespace ToWDynamicCampaign
             _gridHistory.ColumnHeadersHeight = 26;
             _gridHistory.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             _gridHistory.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.False;
+            _gridHistory.Cursor = Cursors.Hand;
+            _gridHistory.CellDoubleClick += OnHistoryDoubleClick;
 
             AddCol(_gridHistory, "Day", Loc.T("ui.history.col_day"), 67, DataGridViewContentAlignment.MiddleCenter);
             AddCol(_gridHistory, "Mode", Loc.T("ui.history.col_mode"), 56, DataGridViewContentAlignment.MiddleCenter);
@@ -161,8 +165,15 @@ namespace ToWDynamicCampaign
 
         public void Bind(CampaignState state)
         {
+            Bind(state, null, string.Empty);
+        }
+
+        public void Bind(CampaignState state, CampaignStateStore store, string gameRoot)
+        {
             if (state == null) return;
             _lastState = state;
+            _lastStore = store;
+            _lastGameRoot = gameRoot ?? string.Empty;
             RefreshSummaryText();
 
             // Batch-build history rows offline to avoid N layout passes
@@ -171,6 +182,7 @@ namespace ToWDynamicCampaign
             {
                 BattleRecord r = state.History[i];
                 DataGridViewRow row = new DataGridViewRow();
+                row.Tag = r;
                 row.CreateCells(_gridHistory,
                     "Day " + r.Day,
                     Loc.ModeShortLabel(r.Mode),
@@ -253,6 +265,17 @@ namespace ToWDynamicCampaign
             finally
             {
                 _gridAces.ResumeLayout(true);
+            }
+        }
+
+        private void OnHistoryDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.RowIndex >= _gridHistory.Rows.Count) return;
+            BattleRecord r = _gridHistory.Rows[e.RowIndex].Tag as BattleRecord;
+            if (r == null || _lastState == null) return;
+            using (BattleDetailDialog dlg = new BattleDetailDialog(_lastState, r, _lastStore, _lastGameRoot))
+            {
+                dlg.ShowDialog(FindForm());
             }
         }
 

@@ -21,6 +21,7 @@ namespace ToWDynamicCampaign
             _grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Mis", HeaderText = Loc.T("ui.fallen.col_mis"), FillWeight = 7 });
             _grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Kills", HeaderText = Loc.T("ui.fallen.col_kills"), FillWeight = 7 });
             _grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Awards", HeaderText = Loc.T("ui.fallen.col_awards"), FillWeight = 40 });
+            UiTheme.AttachCrewKillsTooltip(_grid, "Kills");
 
             Controls.Add(_grid);
         }
@@ -44,6 +45,8 @@ namespace ToWDynamicCampaign
                     f.MissionsCarried,
                     f.Kills,
                     awardsZh);
+                _grid.Rows[rIdx].Tag = f;
+                UiTheme.SetCrewKillsCellTooltip(_grid.Rows[rIdx], "Kills", f);
                 _grid.Rows[rIdx].DefaultCellStyle.BackColor = UiTheme.RowLightRed;
             }
         }

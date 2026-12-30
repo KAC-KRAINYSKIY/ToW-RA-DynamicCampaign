@@ -185,8 +185,9 @@ namespace ToWDynamicCampaign
             grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Rank", HeaderText = Loc.T("ui.crew_transfer.col_rank"), FillWeight = 14 });
             grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Lvl", HeaderText = Loc.T("ui.crew_transfer.col_lvl"), FillWeight = 8 });
             grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "KeySkills", HeaderText = Loc.T("ui.crew_transfer.col_skills"), FillWeight = 16 });
-            grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Kills", HeaderText = Loc.T("ui.crew_transfer.col_kills"), FillWeight = 7 });
-            grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Awards", HeaderText = Loc.T("ui.crew_transfer.col_awards"), FillWeight = 14 });
+            grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Kills", HeaderText = Loc.T("ui.crew_transfer.col_kills"), FillWeight = 8 });
+            grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Awards", HeaderText = Loc.T("ui.crew_transfer.col_awards"), FillWeight = 13 });
+            UiTheme.AttachCrewKillsTooltip(grid, "Kills");
 
             grid.MouseDown += OnGridMouseDown;
             grid.MouseMove += OnGridMouseMove;
@@ -474,6 +475,7 @@ namespace ToWDynamicCampaign
                     awards);
                 DataGridViewRow row = grid.Rows[idx];
                 row.Tag = m;
+                UiTheme.SetCrewKillsCellTooltip(row, "Kills", m);
                 ApplyRowColor(row, i, m);
             }
 

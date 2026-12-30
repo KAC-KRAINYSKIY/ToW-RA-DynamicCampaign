@@ -57,8 +57,9 @@ namespace ToWDynamicCampaign
             _grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Int", HeaderText = Loc.T("ui.crew_roster.col_int"), FillWeight = 5 });
             _grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Exp", HeaderText = Loc.T("ui.crew_roster.col_exp"), FillWeight = 6 });
             _grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Mis", HeaderText = Loc.T("ui.crew_roster.col_mis"), FillWeight = 5 });
-            _grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Kills", HeaderText = Loc.T("ui.crew_roster.col_kills"), FillWeight = 5 });
-            _grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Awards", HeaderText = Loc.T("ui.crew_roster.col_awards"), FillWeight = 18 });
+            _grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Kills", HeaderText = Loc.T("ui.crew_roster.col_kills"), FillWeight = 6 });
+            _grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Awards", HeaderText = Loc.T("ui.crew_roster.col_awards"), FillWeight = 17 });
+            UiTheme.AttachCrewKillsTooltip(_grid, "Kills");
 
             grp.Controls.Add(_grid);
             Controls.Add(grp);
@@ -90,16 +91,20 @@ namespace ToWDynamicCampaign
                 return;
             }
 
+            UnitCatalogEntry unitInfo = (_engine != null && _engine.Units != null) ? _engine.Units.Find(_unit.FullName) : null;
             for (int i = 0; i < _unit.Crew.Count; i++)
             {
                 CrewMemberState m = _unit.Crew[i];
                 string crewCountry = UiTheme.CountryFromHumanPath(m.HumanUnitPath, _unit.Country);
+                string jobKey = m.Job;
+                if (string.IsNullOrEmpty(jobKey) && unitInfo != null && unitInfo.CrewSlots != null && i < unitInfo.CrewSlots.Count)
+                    jobKey = unitInfo.CrewSlots[i].Job;
                 string rankZh = m.IsFreshRecruit ? Loc.T("common.recruit_short") : (_crewRef != null ? _crewRef.FormatRankZh(crewCountry, m.Rank, m.RankId) : m.Rank);
                 string lvlZh = m.IsFreshRecruit ? Loc.T("common.pending_enlist") : CrewReferenceData.LevelIntToZh(m.Level);
                 string awardsZh = m.IsFreshRecruit ? "-" : (_crewRef != null ? _crewRef.FormatAwardsListZh(m.AwardIds) : "-");
                 int idx = _grid.Rows.Add(
                     i == 0 ? "★0" : i.ToString(),
-                    CrewReferenceData.JobLabelZh(m.Job),
+                    CrewReferenceData.JobLabelZh(jobKey),
                     m.FullNameDisplay,
                     rankZh,
                     lvlZh,
@@ -115,6 +120,7 @@ namespace ToWDynamicCampaign
                     awardsZh);
                 DataGridViewRow row = _grid.Rows[idx];
                 row.Tag = m;
+                UiTheme.SetCrewKillsCellTooltip(row, "Kills", m);
                 ApplyRowColor(row, m, i);
             }
         }

@@ -40,7 +40,11 @@ namespace ToWDynamicCampaign
         public int Kills;
         public int HumanKills;
         public int VehicleKills;
+        public int LightVehicleKills;
+        public int TankKills;
+        public int SpgKills;
         public int EmplacedKills;
+        public int Captures;
 
         public string DisplayFullName
         {
@@ -57,6 +61,8 @@ namespace ToWDynamicCampaign
         public string XmlName;
         public string UserName;
         public string RegimentName;
+        public string GuiRegimentName = string.Empty;
+        public List<VehiclePaintNumber> PaintNumbers = new List<VehiclePaintNumber>();
         public int Cost;
         public int CrewSetLevel;
         public int MissionsCarried;
@@ -70,7 +76,11 @@ namespace ToWDynamicCampaign
         public int TotalKills;
         public int HumanKills;
         public int VehicleKills;
+        public int LightVehicleKills;
+        public int TankKills;
+        public int SpgKills;
         public int EmplacedKills;
+        public int Captures;
         public List<ParsedCrewMember> Crew = new List<ParsedCrewMember>();
 
         public string DisplayPersonLead
@@ -115,6 +125,8 @@ namespace ToWDynamicCampaign
         public int RemainingMortarCalls;
         public int RemainingArtilleryCalls;
         public int RemainingAirCalls;
+        public bool HasEnemyHeavyTelemetry;
+        public List<string> DestroyedEnemyHeavyGroups = new List<string>();
         public string RawLine;
     }
 
@@ -308,6 +320,54 @@ namespace ToWDynamicCampaign
                             }
                         }
                     }
+
+                    // Locate the LATEST complete [DC_HVY_BEGIN] DAY=<day> .. [DC_HVY_END] DAY=<day> block
+                    // so kills during post-victory rout are included and earlier snapshots are never double-counted.
+                    int endIdx = -1;
+                    int beginIdx = -1;
+                    for (int k = lines.Length - 1; k >= 0; k--)
+                    {
+                        string lk = lines[k];
+                        if (endIdx < 0)
+                        {
+                            int ePos = lk.IndexOf("[DC_HVY_END]", StringComparison.OrdinalIgnoreCase);
+                            if (ePos >= 0)
+                            {
+                                string ep = lk.Substring(ePos + "[DC_HVY_END]".Length);
+                                if (ParseIntToken(ep, "DAY") == foundReport.Day)
+                                    endIdx = k;
+                            }
+                        }
+                        else
+                        {
+                            int bPos = lk.IndexOf("[DC_HVY_BEGIN]", StringComparison.OrdinalIgnoreCase);
+                            if (bPos >= 0)
+                            {
+                                string bp = lk.Substring(bPos + "[DC_HVY_BEGIN]".Length);
+                                if (ParseIntToken(bp, "DAY") == foundReport.Day)
+                                {
+                                    beginIdx = k;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    if (beginIdx >= 0 && endIdx >= beginIdx)
+                    {
+                        foundReport.HasEnemyHeavyTelemetry = true;
+                        HashSet<string> seenGrps = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                        for (int k = beginIdx + 1; k < endIdx; k++)
+                        {
+                            string lk = lines[k];
+                            int kp = lk.IndexOf("[DC_HVY_KILL]", StringComparison.OrdinalIgnoreCase);
+                            if (kp < 0) continue;
+                            string kPayload = lk.Substring(kp + "[DC_HVY_KILL]".Length);
+                            if (ParseIntToken(kPayload, "DAY") != foundReport.Day) continue;
+                            string grp = ParseStringToken(kPayload, "GRP");
+                            if (!string.IsNullOrEmpty(grp) && seenGrps.Add(grp))
+                                foundReport.DestroyedEnemyHeavyGroups.Add(grp);
+                        }
+                    }
                     return foundReport;
                 }
             }
@@ -369,8 +429,42 @@ namespace ToWDynamicCampaign
             item.Cost = u.GetIntField("cost", 0);
             item.CrewSetLevel = u.GetIntField("crewSetLevel", 0);
 
+            JavaObject ps = u.GetField("paintScheme") as JavaObject;
+            if (ps == null)
+            {
+                for (int ai = 0; ai < u.Annotations.Count; ai++)
+                {
+                    JavaObject candidate = u.Annotations[ai] as JavaObject;
+                    if (candidate != null && candidate.ClassName.EndsWith(".ACPaintScheme", StringComparison.Ordinal))
+                    {
+                        ps = candidate;
+                        break;
+                    }
+                }
+            }
+            if (ps != null)
+            {
+                item.GuiRegimentName = ps.GetStringField("GUIRegimentName") ?? string.Empty;
+                JavaArray numsArr = ps.GetField("numbers") as JavaArray;
+                if (numsArr != null && numsArr.Elements != null)
+                {
+                    foreach (object el in numsArr.Elements)
+                    {
+                        JavaObject pd = el as JavaObject;
+                        if (pd == null) continue;
+                        string dName = pd.GetStringField("digitsName") ?? string.Empty;
+                        int dNum = pd.GetIntField("number", -1);
+                        if (!string.IsNullOrEmpty(dName) && dNum >= 0)
+                        {
+                            item.PaintNumbers.Add(new VehiclePaintNumber { Name = dName, Number = dNum });
+                        }
+                    }
+                }
+            }
+
             JavaObject stat = u.GetField("unitStat") as JavaObject;
             int[,] mergedKills = null;
+            int[] mergedCaptures = null;
             if (stat != null)
             {
                 item.MissionsCarried = stat.GetIntField("MissionsCarried", 0);
@@ -381,6 +475,7 @@ namespace ToWDynamicCampaign
                 CollectTrueIndices(stat.GetField("bWasDamagedVisible") as JavaArray, item.DamagedVisibleFlagIndices);
                 item.WasDamaged = item.DamagedFlagIndices.Count > 0 || item.DamagedVisibleFlagIndices.Count > 0;
                 mergedKills = ExtractKillMatrix(stat.GetField("damageStat") as JavaArray);
+                mergedCaptures = ExtractCaptureArray(stat.GetField("captured") as JavaArray);
             }
 
             bool isDetachment = string.Equals(item.Classification, "detachment", StringComparison.OrdinalIgnoreCase);
@@ -416,7 +511,11 @@ namespace ToWDynamicCampaign
             int sumKills = SumKillMatrix(mergedKills);
             int sumHumanKills = HumanKillsFromMatrix(mergedKills);
             int sumVehicleKills = VehicleKillsFromMatrix(mergedKills);
+            int sumLightVehicleKills = LightVehicleKillsFromMatrix(mergedKills);
+            int sumTankKills = TankKillsFromMatrix(mergedKills);
+            int sumSpgKills = SpgKillsFromMatrix(mergedKills);
             int sumEmplacedKills = EmplacedKillsFromMatrix(mergedKills);
+            int sumCaptures = SumCaptureArray(mergedCaptures);
 
             JavaObject crewGroup = FindCrewGroup(u);
             if (crewGroup != null)
@@ -435,7 +534,11 @@ namespace ToWDynamicCampaign
                             sumKills += cm.Kills;
                             sumHumanKills += cm.HumanKills;
                             sumVehicleKills += cm.VehicleKills;
+                            sumLightVehicleKills += cm.LightVehicleKills;
+                            sumTankKills += cm.TankKills;
+                            sumSpgKills += cm.SpgKills;
                             sumEmplacedKills += cm.EmplacedKills;
+                            sumCaptures += cm.Captures;
                         }
                         else
                         {
@@ -444,6 +547,8 @@ namespace ToWDynamicCampaign
                             {
                                 int[,] cmMat = ExtractKillMatrix(cstat.GetField("damageStat") as JavaArray);
                                 mergedKills = MaxKillMatrix(mergedKills, cmMat);
+                                int[] cmCap = ExtractCaptureArray(cstat.GetField("captured") as JavaArray);
+                                mergedCaptures = MaxCaptureArray(mergedCaptures, cmCap);
                             }
                         }
                     }
@@ -455,14 +560,22 @@ namespace ToWDynamicCampaign
                 item.TotalKills = sumKills;
                 item.HumanKills = sumHumanKills;
                 item.VehicleKills = sumVehicleKills;
+                item.LightVehicleKills = sumLightVehicleKills;
+                item.TankKills = sumTankKills;
+                item.SpgKills = sumSpgKills;
                 item.EmplacedKills = sumEmplacedKills;
+                item.Captures = sumCaptures;
             }
             else
             {
                 item.TotalKills = SumKillMatrix(mergedKills);
                 item.HumanKills = HumanKillsFromMatrix(mergedKills);
                 item.VehicleKills = VehicleKillsFromMatrix(mergedKills);
+                item.LightVehicleKills = LightVehicleKillsFromMatrix(mergedKills);
+                item.TankKills = TankKillsFromMatrix(mergedKills);
+                item.SpgKills = SpgKillsFromMatrix(mergedKills);
                 item.EmplacedKills = EmplacedKillsFromMatrix(mergedKills);
+                item.Captures = SumCaptureArray(mergedCaptures);
             }
 
             return item;
@@ -500,7 +613,7 @@ namespace ToWDynamicCampaign
                     norm = norm.Substring("data/units/".Length);
                 cm.FullName = norm.Trim('/');
             }
-            cm.Job = cu.GetStringField("job") ?? string.Empty;
+            cm.Job = ParseAcUnitJob(cu);
             cm.Health = cu.GetIntField("guiNonGameHealth", 100);
             if (cu.Annotations.Count > 8 && cu.Annotations[8] is string)
                 cm.HumanSkin = (string)cu.Annotations[8];
@@ -513,7 +626,11 @@ namespace ToWDynamicCampaign
                 cm.Kills = SumKillMatrix(km);
                 cm.HumanKills = HumanKillsFromMatrix(km);
                 cm.VehicleKills = VehicleKillsFromMatrix(km);
+                cm.LightVehicleKills = LightVehicleKillsFromMatrix(km);
+                cm.TankKills = TankKillsFromMatrix(km);
+                cm.SpgKills = SpgKillsFromMatrix(km);
                 cm.EmplacedKills = EmplacedKillsFromMatrix(km);
+                cm.Captures = SumCaptureArray(ExtractCaptureArray(stat.GetField("captured") as JavaArray));
             }
 
             for (int i = 1; i < cu.Annotations.Count; i++)
@@ -567,6 +684,54 @@ namespace ToWDynamicCampaign
             return cm;
         }
 
+        private static string ParseAcUnitJob(JavaObject cu)
+        {
+            if (cu == null || cu.Annotations == null || cu.Annotations.Count <= 2)
+                return string.Empty;
+
+            // ACUnit.writeObject writes:
+            //   ann[0] = data.getFullName() (String)
+            //   ann[1] = crewOfUnitName (String or null)
+            //   ann[2] = BlockData: writeUTF(crewOfUnitNumber) + Int32BE job.ID + Int32BE post.ID
+            byte[] block = null;
+            using (MemoryStream ms = new MemoryStream())
+            {
+                for (int i = 2; i < cu.Annotations.Count; i++)
+                {
+                    JavaBlockData bd = cu.Annotations[i] as JavaBlockData;
+                    if (bd == null) break;
+                    if (bd.Data != null && bd.Data.Length > 0)
+                        ms.Write(bd.Data, 0, bd.Data.Length);
+                }
+                if (ms.Length > 0) block = ms.ToArray();
+            }
+            if (block == null || block.Length < 6) return string.Empty;
+
+            int utfLen = (block[0] << 8) | block[1];
+            int jobOff = 2 + utfLen;
+            if (jobOff + 4 > block.Length) return string.Empty;
+
+            int jobId = ReadInt32BE(block, jobOff);
+            switch (jobId)
+            {
+                case 0: return "commander";
+                case 1: return "commander_engineer";
+                case 2: return "driver";
+                case 3: return "shooter";
+                case 4: return "loader";
+                case 5: return "machinegunner";
+                case 6: return "engineer";
+                case 7: return "sniper";
+                case 8: return "recon";
+                case 9: return "infantry";
+                case 10: return "passenger";
+                default:
+                    if (jobId >= 11 && jobId <= 21)
+                        return "passenger" + (jobId - 9);
+                    return string.Empty;
+            }
+        }
+
         private static bool TryParseRankAndAwards(byte[] block, out int rankId, out List<int> awardIds)
         {
             rankId = 0;
@@ -604,7 +769,10 @@ namespace ToWDynamicCampaign
         //   6=hmg, 7=flak, 8=mortar, 9=fortification, 10=human, 11=planes,
         //   12=container, 13=howitzer, 14=helicopter.
         // DAMAGE_STAT cols: 0 = KILLED, 1 = CRUSHED.
+        private const int RowTank = 1;
+        private const int RowSpg = 5;
         private const int RowHuman = 10;
+        private static readonly int[] LightVehicleRows = new[] { 2, 4 };
         private static readonly int[] VehicleRows = new[] { 1, 2, 4, 5 };
         private static readonly int[] EmplacedRows = new[] { 0, 6, 7, 8, 13 };
 
@@ -661,9 +829,61 @@ namespace ToWDynamicCampaign
             return SumMatrixRows(mat, VehicleRows);
         }
 
+        private static int LightVehicleKillsFromMatrix(int[,] mat)
+        {
+            return SumMatrixRows(mat, LightVehicleRows);
+        }
+
+        private static int TankKillsFromMatrix(int[,] mat)
+        {
+            if (mat == null || mat.GetLength(0) <= RowTank) return 0;
+            return mat[RowTank, 0] + mat[RowTank, 1];
+        }
+
+        private static int SpgKillsFromMatrix(int[,] mat)
+        {
+            if (mat == null || mat.GetLength(0) <= RowSpg) return 0;
+            return mat[RowSpg, 0] + mat[RowSpg, 1];
+        }
+
         private static int EmplacedKillsFromMatrix(int[,] mat)
         {
             return SumMatrixRows(mat, EmplacedRows);
+        }
+
+        private static int[] ExtractCaptureArray(JavaArray arr)
+        {
+            if (arr == null || arr.Elements == null) return null;
+            int[] res = new int[arr.Elements.Length];
+            for (int i = 0; i < arr.Elements.Length; i++)
+            {
+                if (arr.Elements[i] is int) res[i] = (int)arr.Elements[i];
+            }
+            return res;
+        }
+
+        private static int[] MaxCaptureArray(int[] a, int[] b)
+        {
+            if (b == null) return a;
+            if (a == null) return b;
+            int len = Math.Max(a.Length, b.Length);
+            int[] res = new int[len];
+            for (int i = 0; i < len; i++)
+            {
+                int va = i < a.Length ? a[i] : 0;
+                int vb = i < b.Length ? b[i] : 0;
+                res[i] = Math.Max(va, vb);
+            }
+            return res;
+        }
+
+        private static int SumCaptureArray(int[] arr)
+        {
+            if (arr == null) return 0;
+            int sum = 0;
+            for (int i = 0; i < arr.Length; i++)
+                if (arr[i] > 0) sum += arr[i];
+            return sum;
         }
 
         private static int SumMatrixRows(int[,] mat, int[] rows)

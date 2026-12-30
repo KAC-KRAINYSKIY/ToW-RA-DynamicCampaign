@@ -91,6 +91,8 @@ namespace ToWDynamicCampaign
             StringBuilder sb = new StringBuilder();
             sb.AppendLine("══════════════════════════════════════════════════════════════");
             sb.AppendLine(Loc.F("ui.daily.line_campaign", state.CampaignName));
+            if (engine.Theater != null)
+                sb.AppendLine(Loc.F("ui.daily.line_theater", Loc.TheaterName(engine.Theater.Id, engine.Theater.NameZh)));
             sb.AppendLine(Loc.F("ui.daily.line_factions",
                 Loc.FactionName(engine.PlayerFaction.Id, engine.PlayerFaction.NameZh),
                 Loc.FactionName(engine.EnemyFaction.Id, engine.EnemyFaction.NameZh),

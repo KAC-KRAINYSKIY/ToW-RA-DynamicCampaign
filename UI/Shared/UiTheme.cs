@@ -149,5 +149,58 @@ namespace ToWDynamicCampaign
             EnableDoubleBuffer(grid);
             return grid;
         }
+
+        public static string FormatCrewCombatBreakdown(CrewMemberState m)
+        {
+            if (m == null || m.IsFreshRecruit) return string.Empty;
+
+            System.Collections.Generic.List<string> parts = new System.Collections.Generic.List<string>(6);
+            int legacyVeh = Math.Max(0, m.VehicleKills - (m.LightVehicleKills + m.TankKills + m.SpgKills));
+            int lightVeh = m.LightVehicleKills + legacyVeh;
+
+            if (m.HumanKills > 0)
+                parts.Add(Loc.F("ui.crew_stats.item_fmt", Loc.T("ui.crew_stats.human"), m.HumanKills));
+            if (lightVeh > 0)
+                parts.Add(Loc.F("ui.crew_stats.item_fmt", Loc.T("ui.crew_stats.light_veh"), lightVeh));
+            if (m.TankKills > 0)
+                parts.Add(Loc.F("ui.crew_stats.item_fmt", Loc.T("ui.crew_stats.tank"), m.TankKills));
+            if (m.SpgKills > 0)
+                parts.Add(Loc.F("ui.crew_stats.item_fmt", Loc.T("ui.crew_stats.spg"), m.SpgKills));
+            if (m.EmplacedKills > 0)
+                parts.Add(Loc.F("ui.crew_stats.item_fmt", Loc.T("ui.crew_stats.emplaced"), m.EmplacedKills));
+            if (m.Captures > 0)
+                parts.Add(Loc.F("ui.crew_stats.item_fmt", Loc.T("ui.crew_stats.captured"), m.Captures));
+
+            if (parts.Count == 0 && m.Kills > 0)
+                parts.Add(Loc.F("ui.crew_stats.item_fmt", Loc.T("ui.crew_stats.legacy_total"), m.Kills));
+
+            return parts.Count > 0 ? string.Join(Loc.T("ui.crew_stats.sep"), parts.ToArray()) : string.Empty;
+        }
+
+        public static void SetCrewKillsCellTooltip(DataGridViewRow row, string killsColumnName, CrewMemberState m)
+        {
+            if (row == null || row.DataGridView == null || string.IsNullOrEmpty(killsColumnName)) return;
+            if (!row.DataGridView.Columns.Contains(killsColumnName)) return;
+            row.Cells[killsColumnName].ToolTipText = FormatCrewCombatBreakdown(m);
+        }
+
+        public static void AttachCrewKillsTooltip(DataGridView grid, string killsColumnName = "Kills")
+        {
+            if (grid == null) return;
+            grid.ShowCellToolTips = true;
+            grid.CellMouseEnter += delegate(object sender, DataGridViewCellEventArgs e)
+            {
+                if (e.RowIndex < 0 || e.RowIndex >= grid.Rows.Count ||
+                    e.ColumnIndex < 0 || e.ColumnIndex >= grid.Columns.Count)
+                    return;
+                if (!string.Equals(grid.Columns[e.ColumnIndex].Name, killsColumnName, StringComparison.OrdinalIgnoreCase))
+                    return;
+                CrewMemberState m = grid.Rows[e.RowIndex].Tag as CrewMemberState;
+                string text = FormatCrewCombatBreakdown(m);
+                DataGridViewCell cell = grid.Rows[e.RowIndex].Cells[e.ColumnIndex];
+                if (!string.Equals(cell.ToolTipText, text, StringComparison.Ordinal))
+                    cell.ToolTipText = text;
+            };
+        }
     }
 }

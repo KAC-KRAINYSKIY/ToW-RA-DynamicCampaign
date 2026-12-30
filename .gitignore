@@ -24,3 +24,6 @@ docs/
 *.suo
 Thumbs.db
 Desktop.ini
+
+# Heavy 3D model & texture assets (distributed in Release archive, not tracked in Git)
+Data/ModAssets/3dobj/

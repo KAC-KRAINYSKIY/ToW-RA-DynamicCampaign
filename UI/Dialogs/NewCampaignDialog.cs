@@ -9,11 +9,13 @@ namespace ToWDynamicCampaign
     public sealed class NewCampaignDialog : Form
     {
         private readonly TextBox _txtName = new TextBox();
+        private readonly ComboBox _cmbTheater = new ComboBox();
         private readonly ComboBox _cmbFaction = new ComboBox();
         private readonly ComboBox _cmbDifficulty = new ComboBox();
         private readonly ComboBox _cmbOverlayMod = new ComboBox();
 
         public string CampaignName { get { return _txtName.Text.Trim(); } }
+        public string TheaterId { get { return _cmbTheater.SelectedIndex == 1 ? "all_europe" : "eastern_front"; } }
         public string PlayerFactionId { get { return _cmbFaction.SelectedIndex == 1 ? "GER" : "RUS"; } }
         public string EnemyFactionId { get { return _cmbFaction.SelectedIndex == 1 ? "RUS" : "GER"; } }
         public string Difficulty { get { return _cmbDifficulty.SelectedItem != null ? _cmbDifficulty.SelectedItem.ToString() : "Normal"; } }
@@ -44,8 +46,13 @@ namespace ToWDynamicCampaign
 
             y += 38;
             AddLabel(Loc.T("ui.new_campaign.lbl_theater"), 18, y);
-            Label lblTheater = new Label { Text = Loc.T("ui.new_campaign.theater_text"), AutoSize = true, Left = 130, Top = y };
-            Controls.Add(lblTheater);
+            _cmbTheater.DropDownStyle = ComboBoxStyle.DropDownList;
+            _cmbTheater.SetBounds(130, y - 3, 285, 24);
+            _cmbTheater.Items.Add(Loc.T("ui.new_campaign.theater_eastern"));
+            _cmbTheater.Items.Add(Loc.T("ui.new_campaign.theater_all_europe"));
+            _cmbTheater.SelectedIndex = 0;
+            _cmbTheater.SelectedIndexChanged += delegate { UpdateDefaultCampaignName(); };
+            Controls.Add(_cmbTheater);
 
             y += 36;
             AddLabel(Loc.T("ui.new_campaign.lbl_faction"), 18, y);
@@ -54,13 +61,7 @@ namespace ToWDynamicCampaign
             _cmbFaction.Items.Add(Loc.T("ui.new_campaign.faction_rus"));
             _cmbFaction.Items.Add(Loc.T("ui.new_campaign.faction_ger"));
             _cmbFaction.SelectedIndex = 0;
-            _cmbFaction.SelectedIndexChanged += delegate
-            {
-                string defRus = Loc.T("msg.default_campaign_rus");
-                string defGer = Loc.T("msg.default_campaign_ger");
-                if (_txtName.Text == defRus || _txtName.Text == defGer || _txtName.Text.StartsWith("东线"))
-                    _txtName.Text = _cmbFaction.SelectedIndex == 1 ? defGer : defRus;
-            };
+            _cmbFaction.SelectedIndexChanged += delegate { UpdateDefaultCampaignName(); };
             Controls.Add(_cmbFaction);
 
             y += 38;
@@ -91,6 +92,24 @@ namespace ToWDynamicCampaign
             CancelButton = btnCancel;
             Controls.Add(btnOk);
             Controls.Add(btnCancel);
+        }
+
+        private void UpdateDefaultCampaignName()
+        {
+            string defEastRus = Loc.T("msg.default_campaign_rus");
+            string defEastGer = Loc.T("msg.default_campaign_ger");
+            string defEuRus = Loc.T("msg.default_campaign_europe_rus");
+            string defEuGer = Loc.T("msg.default_campaign_europe_ger");
+            string cur = _txtName.Text;
+            if (cur == defEastRus || cur == defEastGer || cur == defEuRus || cur == defEuGer ||
+                cur.StartsWith("东线") || cur.StartsWith("全欧"))
+            {
+                bool isEu = _cmbTheater.SelectedIndex == 1;
+                bool isGer = _cmbFaction.SelectedIndex == 1;
+                _txtName.Text = isEu
+                    ? (isGer ? defEuGer : defEuRus)
+                    : (isGer ? defEastGer : defEastRus);
+            }
         }
 
         private void AddLabel(string text, int x, int y)
